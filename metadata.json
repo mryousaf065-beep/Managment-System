@@ -1,0 +1,8 @@
+{
+  "name": "KUST University Complaint Management System",
+  "description": "Official full-stack University Complaint Management System for KUST University with student portal, role-based administration, real-time tracking, analytics, and AI complaint assistance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

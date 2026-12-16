@@ -1,0 +1,290 @@
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
+import {
+  onAuthStateChanged,
+  signInWithPopup,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  sendEmailVerification,
+  updateProfile,
+  updatePassword,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  signOut,
+  type User as FirebaseUser,
+} from 'firebase/auth';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { auth, db, googleProvider, handleFirestoreError, OperationType } from '../lib/firebase';
+import { ensureUserProfile, seedInitialUniversityData } from '../services/firestoreService';
+import type { UserProfile } from '../types';
+
+interface AuthContextValue {
+  firebaseUser: FirebaseUser | null;
+  profile: UserProfile | null;
+  authReady: boolean;
+  profileSyncError: string | null;
+  signInWithGoogle: () => Promise<void>;
+  loginWithEmail: (email: string, password: string) => Promise<void>;
+  signupWithEmail: (fullName: string, email: string, password: string) => Promise<void>;
+  requestPasswordReset: (email: string) => Promise<void>;
+  resendVerificationEmail: () => Promise<void>;
+  checkVerificationStatus: () => Promise<boolean>;
+  retryProfileSync: () => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  logout: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [profileSyncError, setProfileSyncError] = useState<string | null>(null);
+
+  // Deduplicate concurrent profile initialization calls and preserve signup fullName across onAuthStateChanged
+  const pendingSignupNameRef = useRef<{ email: string; fullName: string } | null>(null);
+  const inFlightSyncRef = useRef<Map<string, Promise<UserProfile>>>(new Map());
+
+  const syncUserAccount = useCallback(async (user: FirebaseUser, overrideName?: string) => {
+    const existingPromise = inFlightSyncRef.current.get(user.uid);
+    if (existingPromise) {
+      return existingPromise;
+    }
+
+    const effectiveName =
+      overrideName?.trim() ||
+      (pendingSignupNameRef.current &&
+      user.email &&
+      pendingSignupNameRef.current.email === user.email.toLowerCase()
+        ? pendingSignupNameRef.current.fullName
+        : undefined);
+
+    const run = (async () => {
+      setProfileSyncError(null);
+      const ensured = await ensureUserProfile(user, effectiveName);
+      setProfile(ensured);
+      if (ensured.role === 'admin' || ensured.role === 'super_admin') {
+        await seedInitialUniversityData(ensured.uid);
+      }
+      if (
+        pendingSignupNameRef.current &&
+        user.email &&
+        pendingSignupNameRef.current.email === user.email.toLowerCase()
+      ) {
+        pendingSignupNameRef.current = null;
+      }
+      return ensured;
+    })();
+
+    inFlightSyncRef.current.set(user.uid, run);
+    try {
+      return await run;
+    } finally {
+      inFlightSyncRef.current.delete(user.uid);
+    }
+  }, []);
+
+  useEffect(() => {
+    const unsubAuth = onAuthStateChanged(auth, async (user) => {
+      setFirebaseUser(user);
+      if (!user) {
+        setProfile(null);
+        setProfileSyncError(null);
+        setAuthReady(true);
+        return;
+      }
+
+      if (user.isAnonymous) {
+        await signOut(auth).catch(() => {});
+        setProfile(null);
+        setProfileSyncError(null);
+        setAuthReady(true);
+        return;
+      }
+
+      try {
+        await syncUserAccount(user);
+      } catch (err) {
+        const message =
+          err instanceof Error
+            ? err.message
+            : 'Unable to initialize your Firestore user profile. Please retry.';
+        console.error('Error synchronizing user profile:', err);
+        setProfileSyncError(message);
+      } finally {
+        setAuthReady(true);
+      }
+    });
+
+    return () => {
+      unsubAuth();
+    };
+  }, [syncUserAccount]);
+
+  // Keep live Firestore profile listener attached whenever user profile is ready (including after retryProfileSync)
+  const activeUid = firebaseUser?.uid || null;
+  const hasProfile = Boolean(profile);
+  useEffect(() => {
+    if (!activeUid || !hasProfile) return;
+    const unsubProfile = onSnapshot(
+      doc(db, 'users', activeUid),
+      (snap) => {
+        if (snap.exists()) {
+          const d = snap.data();
+          setProfile({
+            uid: String(d.uid || activeUid),
+            fullName: String(d.fullName || ''),
+            email: String(d.email || ''),
+            photoURL: String(d.photoURL || ''),
+            role: d.role || 'student',
+            department: String(d.department || ''),
+            studentId: String(d.studentId || ''),
+            phone: String(d.phone || ''),
+            accountStatus: d.accountStatus || 'active',
+            createdAt: d.createdAt?.toDate ? d.createdAt.toDate() : null,
+            updatedAt: d.updatedAt?.toDate ? d.updatedAt.toDate() : null,
+            deletedAt: d.deletedAt?.toDate ? d.deletedAt.toDate() : null,
+            deletedBy: String(d.deletedBy || ''),
+          });
+        }
+      },
+      (err) => handleFirestoreError(err, OperationType.GET, `users/${activeUid}`)
+    );
+    return () => unsubProfile();
+  }, [activeUid, hasProfile]);
+
+  const signInWithGoogle = async () => {
+    setProfileSyncError(null);
+    await signInWithPopup(auth, googleProvider);
+  };
+
+  const loginWithEmail = async (email: string, password: string) => {
+    setProfileSyncError(null);
+    const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+    try {
+      await syncUserAccount(cred.user);
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'Signed in, but your Firestore profile could not be loaded.';
+      setProfileSyncError(message);
+      throw err;
+    }
+  };
+
+  const signupWithEmail = async (fullName: string, email: string, password: string) => {
+    setProfileSyncError(null);
+    const cleanName = fullName.trim();
+    const cleanEmail = email.trim();
+    pendingSignupNameRef.current = {
+      email: cleanEmail.toLowerCase(),
+      fullName: cleanName,
+    };
+
+    let cred;
+    try {
+      cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+    } catch (authErr) {
+      pendingSignupNameRef.current = null;
+      throw authErr;
+    }
+
+    try {
+      await updateProfile(cred.user, { displayName: cleanName });
+    } catch (profileErr) {
+      console.warn('Could not update Firebase Auth displayName:', profileErr);
+    }
+
+    // Create Firestore student profile immediately with role: 'student', accountStatus: 'active'
+    try {
+      await syncUserAccount(cred.user, cleanName);
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'Your account was created, but saving your student profile failed. Click Retry Profile Setup below.';
+      setProfileSyncError(message);
+      throw err;
+    }
+
+    // Send verification email in background so the student can verify at their convenience
+    sendEmailVerification(cred.user).catch((verifyErr) => {
+      console.warn('Non-blocking email verification dispatch failed:', verifyErr);
+    });
+  };
+
+  const requestPasswordReset = async (email: string) => {
+    await sendPasswordResetEmail(auth, email.trim());
+  };
+
+  const resendVerificationEmail = async () => {
+    if (!auth.currentUser) return;
+    await sendEmailVerification(auth.currentUser);
+  };
+
+  const checkVerificationStatus = async (): Promise<boolean> => {
+    if (!auth.currentUser) return false;
+    await auth.currentUser.reload();
+    await auth.currentUser.getIdToken(true);
+    const updated = auth.currentUser;
+    setFirebaseUser(updated);
+    if (updated.emailVerified) {
+      await syncUserAccount(updated);
+      return true;
+    }
+    return false;
+  };
+
+  const retryProfileSync = async () => {
+    if (!auth.currentUser) {
+      throw new Error('No active session found. Please sign in again.');
+    }
+    await syncUserAccount(auth.currentUser);
+  };
+
+  const changePassword = async (currentPassword: string, newPassword: string) => {
+    if (!auth.currentUser || !auth.currentUser.email) {
+      throw new Error('No authenticated email account found.');
+    }
+    const credential = EmailAuthProvider.credential(auth.currentUser.email, currentPassword);
+    await reauthenticateWithCredential(auth.currentUser, credential);
+    await updatePassword(auth.currentUser, newPassword);
+  };
+
+  const logout = async () => {
+    pendingSignupNameRef.current = null;
+    await signOut(auth);
+    setProfile(null);
+    setProfileSyncError(null);
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{
+        firebaseUser,
+        profile,
+        authReady,
+        profileSyncError,
+        signInWithGoogle,
+        loginWithEmail,
+        signupWithEmail,
+        requestPasswordReset,
+        resendVerificationEmail,
+        checkVerificationStatus,
+        retryProfileSync,
+        changePassword,
+        logout,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
+  return ctx;
+}
