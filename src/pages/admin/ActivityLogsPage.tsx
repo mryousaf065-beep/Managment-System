@@ -32,30 +32,30 @@ export function ActivityLogsPage({ logs }: { logs: ActivityLog[] }) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#18251F] dark:text-[#F5F1E7]">
           System Activity & Audit Logs
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+        <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8] mt-1">
           Immutable security and administrative event trail across KUST University accounts and complaints.
         </p>
       </div>
 
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-col sm:flex-row gap-3">
+      <div className="royal-glass rounded-2xl p-4 flex flex-col sm:flex-row gap-3">
         <div className="flex-1 relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#4C5E55] dark:text-[#A9B7A8] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search actor, action type, target ID, or event description…"
-            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 pl-9 pr-3 py-2 text-xs"
+            className="royal-input w-full pl-9 pr-3 py-2 text-xs"
           />
         </div>
 
         <select
           value={actionFilter}
           onChange={(e) => setActionFilter(e.target.value)}
-          className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs"
+          className="royal-input px-3 py-2 text-xs"
         >
           <option value="all">All Event Types</option>
           {actionTypes.map((t) => (
@@ -66,17 +66,17 @@ export function ActivityLogsPage({ logs }: { logs: ActivityLog[] }) {
         </select>
       </div>
 
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+      <div className="royal-glass rounded-2xl overflow-hidden">
         {filtered.length === 0 ? (
           <div className="py-16 text-center space-y-2">
-            <ShieldAlert className="w-8 h-8 text-slate-300 dark:text-slate-700 mx-auto" />
-            <p className="text-sm text-slate-500">No audit events match your filter.</p>
+            <ShieldAlert className="w-8 h-8 text-[#9A792F]/50 dark:text-[#D6B66B]/50 mx-auto" />
+            <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8]">No audit events match your filter.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-xs font-semibold text-slate-600 dark:text-slate-400">
+                <tr className="border-b border-[#123D32]/10 dark:border-[#D6B66B]/15 bg-[#F5F1E7]/70 dark:bg-[#0D1612]/60 text-xs font-semibold text-[#4C5E55] dark:text-[#A9B7A8]">
                   <th className="py-3 px-4">Timestamp</th>
                   <th className="py-3 px-4">Event Type</th>
                   <th className="py-3 px-4">Actor</th>
@@ -84,25 +84,25 @@ export function ActivityLogsPage({ logs }: { logs: ActivityLog[] }) {
                   <th className="py-3 px-4">Description</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+              <tbody className="divide-y divide-[#123D32]/10 dark:divide-[#D6B66B]/10 text-xs">
                 {filtered.map((log) => (
-                  <tr key={log.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <td className="py-3 px-4 font-mono text-slate-500 tabular-nums whitespace-nowrap">
+                  <tr key={log.id} className="hover:bg-[#123D32]/[0.03] dark:hover:bg-[#D6B66B]/[0.04] transition-colors">
+                    <td className="py-3 px-4 font-mono text-[#4C5E55] dark:text-[#A9B7A8] tabular-nums whitespace-nowrap">
                       {log.createdAt ? log.createdAt.toLocaleString() : '—'}
                     </td>
-                    <td className="py-3 px-4 font-mono font-semibold text-[#0F294A] dark:text-blue-400 whitespace-nowrap">
+                    <td className="py-3 px-4 font-mono font-semibold text-[#123D32] dark:text-[#D6B66B] whitespace-nowrap">
                       {log.actionType}
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap">
-                      <span className="font-medium text-slate-900 dark:text-white">
+                      <span className="font-medium text-[#18251F] dark:text-[#F5F1E7]">
                         {log.actorName}
                       </span>{' '}
-                      <span className="text-slate-400">({log.actorRole})</span>
+                      <span className="text-[#4C5E55] dark:text-[#A9B7A8]">({log.actorRole})</span>
                     </td>
-                    <td className="py-3 px-4 font-mono text-slate-500 whitespace-nowrap">
+                    <td className="py-3 px-4 font-mono text-[#4C5E55] dark:text-[#A9B7A8] whitespace-nowrap tabular-nums">
                       {log.targetType}:{log.targetId.slice(0, 14)}
                     </td>
-                    <td className="py-3 px-4 text-slate-700 dark:text-slate-300">
+                    <td className="py-3 px-4 text-[#18251F]/90 dark:text-[#F5F1E7]/90">
                       {log.description}
                     </td>
                   </tr>

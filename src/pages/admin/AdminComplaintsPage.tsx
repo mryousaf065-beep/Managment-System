@@ -137,6 +137,8 @@ export function AdminComplaintsPage({
           c.title.toLowerCase().includes(q) ||
           c.studentName.toLowerCase().includes(q) ||
           c.studentEmail.toLowerCase().includes(q) ||
+          (c.studentRegistrationId || '').toLowerCase().includes(q) ||
+          (c.studentDepartment || '').toLowerCase().includes(q) ||
           c.departmentName.toLowerCase().includes(q)
         )
       ) {
@@ -267,19 +269,19 @@ export function AdminComplaintsPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+        <h1 className="text-2xl font-bold font-display text-[#123D32] dark:text-[#F5F1E7]">
           Complaint Management
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+        <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8] mt-1">
           Inspect, triage, edit, assign departments, update statuses, and archive student complaints.
         </p>
       </div>
 
       {/* Search & Multi-Filter Bar */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
+      <div className="royal-glass rounded-2xl p-4 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <div className="lg:col-span-2 relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#55665D] dark:text-[#A9B7A8] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
@@ -288,7 +290,7 @@ export function AdminComplaintsPage({
                 setPage(1);
               }}
               placeholder="Search ID, student name, email, title…"
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 pl-9 pr-3 py-2 text-xs"
+              className="w-full rounded-xl border pl-9 pr-3 py-2 text-xs royal-input"
             />
           </div>
 
@@ -298,7 +300,7 @@ export function AdminComplaintsPage({
               setStatusFilter(e.target.value as ComplaintStatus | 'all');
               setPage(1);
             }}
-            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs"
+            className="rounded-xl border px-3 py-2 text-xs royal-input"
           >
             <option value="all">All Statuses</option>
             <option value="pending">Pending</option>
@@ -314,7 +316,7 @@ export function AdminComplaintsPage({
               setDepartmentFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs"
+            className="rounded-xl border px-3 py-2 text-xs royal-input"
           >
             <option value="all">All Departments</option>
             {departments.map((d) => (
@@ -330,7 +332,7 @@ export function AdminComplaintsPage({
               setCategoryFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs"
+            className="rounded-xl border px-3 py-2 text-xs royal-input"
           >
             <option value="all">All Categories</option>
             {categories.map((c) => (
@@ -346,7 +348,7 @@ export function AdminComplaintsPage({
               setPriorityFilter(e.target.value as ComplaintPriority | 'all');
               setPage(1);
             }}
-            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs"
+            className="rounded-xl border px-3 py-2 text-xs royal-input"
           >
             <option value="all">All Priorities</option>
             <option value="low">Low</option>
@@ -357,19 +359,19 @@ export function AdminComplaintsPage({
         </div>
 
         <div className="flex flex-wrap items-center gap-3 text-xs">
-          <span className="text-slate-500 dark:text-slate-400">Date Range:</span>
+          <span className="text-[#55665D] dark:text-[#A9B7A8]">Date Range:</span>
           <input
             type="date"
             value={dateFrom}
             onChange={(e) => setDateFrom(e.target.value)}
-            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs"
+            className="rounded-xl border px-2.5 py-1.5 text-xs royal-input"
           />
-          <span className="text-slate-400">to</span>
+          <span className="text-[#A9B7A8]">to</span>
           <input
             type="date"
             value={dateTo}
             onChange={(e) => setDateTo(e.target.value)}
-            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs"
+            className="rounded-xl border px-2.5 py-1.5 text-xs royal-input"
           />
           {(search || statusFilter !== 'all' || departmentFilter !== 'all' || categoryFilter !== 'all' || priorityFilter !== 'all' || dateFrom || dateTo) && (
             <button
@@ -384,7 +386,7 @@ export function AdminComplaintsPage({
                 setDateTo('');
                 setPage(1);
               }}
-              className="text-blue-700 dark:text-blue-400 font-medium hover:underline"
+              className="text-[#123D32] dark:text-[#D6B66B] font-semibold hover:underline"
             >
               Reset Filters
             </button>
@@ -393,9 +395,9 @@ export function AdminComplaintsPage({
       </div>
 
       {/* Complaints Table */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+      <div className="royal-glass rounded-2xl overflow-hidden">
         {paginated.length === 0 ? (
-          <div className="py-16 text-center text-sm text-slate-500 dark:text-slate-400">
+          <div className="py-16 text-center text-sm text-[#55665D] dark:text-[#A9B7A8]">
             No complaints match the active filters.
           </div>
         ) : (
@@ -403,7 +405,7 @@ export function AdminComplaintsPage({
             <div className="hidden lg:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-xs font-semibold text-slate-600 dark:text-slate-400">
+                  <tr className="border-b border-[#123D32]/12 dark:border-[#D6B66B]/15 bg-[#123D32]/5 dark:bg-[#0D1612]/50 text-xs font-semibold text-[#4C5E55] dark:text-[#A9B7A8]">
                     <th className="py-3 px-4">Tracking ID</th>
                     <th className="py-3 px-4">Complaint</th>
                     <th className="py-3 px-4">Student</th>
@@ -414,32 +416,41 @@ export function AdminComplaintsPage({
                     <th className="py-3 px-4 text-right">Controls</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                <tbody className="divide-y divide-[#123D32]/10 dark:divide-[#D6B66B]/12 text-sm">
                   {paginated.map((c) => (
                     <tr
                       key={c.complaintId}
-                      className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
+                      className="hover:bg-[#123D32]/5 dark:hover:bg-[#1E2E27]/60 transition-colors"
                     >
-                      <td className="py-3 px-4 font-mono text-xs font-semibold text-[#0F294A] dark:text-blue-400 whitespace-nowrap">
+                      <td className="py-3 px-4 font-mono text-xs font-semibold text-[#123D32] dark:text-[#D6B66B] whitespace-nowrap">
                         {c.trackingId}
                       </td>
                       <td className="py-3 px-4 max-w-xs">
-                        <p className="font-medium text-slate-900 dark:text-slate-100 truncate">
+                        <p className="font-medium text-[#18251F] dark:text-[#F5F1E7] truncate">
                           {c.title}
                         </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                        <p className="text-xs text-[#55665D] dark:text-[#A9B7A8] truncate">
                           {c.categoryName}
                         </p>
                       </td>
                       <td className="py-3 px-4">
-                        <p className="text-xs font-medium text-slate-900 dark:text-slate-100">
+                        <p className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
                           {c.studentName}
                         </p>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                          {c.studentEmail}
+                        <p className="text-[11px] text-[#55665D] dark:text-[#A9B7A8]">
+                          {c.studentRegistrationId ? (
+                            <>
+                              <span className="font-mono font-semibold text-[#123D32] dark:text-[#D6B66B]">
+                                {c.studentRegistrationId}
+                              </span>
+                              {c.studentDepartment ? ` · ${c.studentDepartment}` : ''}
+                            </>
+                          ) : (
+                            c.studentEmail
+                          )}
                         </p>
                       </td>
-                      <td className="py-3 px-4 text-xs text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                      <td className="py-3 px-4 text-xs text-[#4C5E55] dark:text-[#C5D1C5] whitespace-nowrap">
                         {c.departmentName}
                       </td>
                       <td className="py-3 px-4">
@@ -448,7 +459,7 @@ export function AdminComplaintsPage({
                       <td className="py-3 px-4">
                         <StatusIndicator status={c.status} />
                       </td>
-                      <td className="py-3 px-4 text-xs text-slate-500 tabular-nums whitespace-nowrap">
+                      <td className="py-3 px-4 text-xs text-[#55665D] dark:text-[#A9B7A8] tabular-nums whitespace-nowrap">
                         {c.createdAt ? c.createdAt.toLocaleDateString() : '—'}
                       </td>
                       <td className="py-3 px-4 text-right">
@@ -456,7 +467,7 @@ export function AdminComplaintsPage({
                           <button
                             type="button"
                             onClick={() => setSelectedId(c.complaintId)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#123D32]/20 dark:border-[#D6B66B]/25 text-xs font-semibold text-[#123D32] dark:text-[#D6B66B] hover:bg-white dark:hover:bg-[#1E2E27]"
                           >
                             <SlidersHorizontal className="w-3.5 h-3.5" />
                             Manage
@@ -464,7 +475,7 @@ export function AdminComplaintsPage({
                           <button
                             type="button"
                             onClick={() => setDeleteTarget(c)}
-                            className="p-1.5 rounded-md text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
+                            className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
                             aria-label={`Delete ${c.trackingId}`}
                           >
                             <Trash2 className="w-4 h-4" />
@@ -478,33 +489,37 @@ export function AdminComplaintsPage({
             </div>
 
             {/* Mobile/Tablet Cards */}
-            <div className="lg:hidden divide-y divide-slate-200 dark:divide-slate-800">
+            <div className="lg:hidden divide-y divide-[#123D32]/12 dark:divide-[#D6B66B]/12">
               {paginated.map((c) => (
                 <div key={c.complaintId} className="p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-[#0F294A] dark:text-blue-400">
+                    <span className="font-mono text-xs font-semibold text-[#123D32] dark:text-[#D6B66B]">
                       {c.trackingId}
                     </span>
                     <StatusIndicator status={c.status} />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-slate-900 dark:text-white">{c.title}</p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      {c.studentName} · {c.departmentName} · <PriorityIndicator priority={c.priority} />
+                    <p className="text-sm font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+                      {c.title}
+                    </p>
+                    <p className="text-xs text-[#55665D] dark:text-[#A9B7A8] mt-0.5">
+                      {c.studentName}
+                      {c.studentRegistrationId ? ` (${c.studentRegistrationId})` : ''} ·{' '}
+                      {c.departmentName} · <PriorityIndicator priority={c.priority} />
                     </p>
                   </div>
                   <div className="flex items-center gap-2 pt-1">
                     <button
                       type="button"
                       onClick={() => setSelectedId(c.complaintId)}
-                      className="flex-1 py-2 px-3 rounded-lg bg-[#0F294A] dark:bg-blue-600 text-white text-xs font-medium"
+                      className="flex-1 py-2 px-3 rounded-xl bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] text-xs font-semibold"
                     >
                       Inspect & Manage
                     </button>
                     <button
                       type="button"
                       onClick={() => setDeleteTarget(c)}
-                      className="py-2 px-3 rounded-lg border border-red-200 dark:border-red-900 text-red-600 text-xs font-medium"
+                      className="py-2 px-3 rounded-xl border border-red-200 dark:border-red-900 text-red-600 text-xs font-medium"
                     >
                       Delete
                     </button>
@@ -515,7 +530,7 @@ export function AdminComplaintsPage({
           </>
         )}
 
-        <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+        <div className="px-4 py-3 border-t border-[#123D32]/12 dark:border-[#D6B66B]/15 flex items-center justify-between text-xs text-[#55665D] dark:text-[#A9B7A8]">
           <span className="tabular-nums">
             Showing {paginated.length} of {filtered.length} (Page {safePage} / {totalPages})
           </span>
@@ -524,7 +539,7 @@ export function AdminComplaintsPage({
               type="button"
               disabled={safePage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="p-1.5 rounded-md border border-slate-200 dark:border-slate-700 disabled:opacity-40"
+              className="p-1.5 rounded-lg border border-[#123D32]/20 dark:border-[#D6B66B]/25 disabled:opacity-40"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -532,7 +547,7 @@ export function AdminComplaintsPage({
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="p-1.5 rounded-md border border-slate-200 dark:border-slate-700 disabled:opacity-40"
+              className="p-1.5 rounded-lg border border-[#123D32]/20 dark:border-[#D6B66B]/25 disabled:opacity-40"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -550,7 +565,15 @@ export function AdminComplaintsPage({
         title={selectedComplaint ? `Case Control · ${selectedComplaint.trackingId}` : ''}
         subtitle={
           selectedComplaint
-            ? `Submitted by ${selectedComplaint.studentName} (${selectedComplaint.studentEmail})`
+            ? `Submitted by ${selectedComplaint.studentName}${
+                selectedComplaint.studentRegistrationId
+                  ? ` · ID: ${selectedComplaint.studentRegistrationId}`
+                  : ''
+              }${
+                selectedComplaint.studentDepartment
+                  ? ` (${selectedComplaint.studentDepartment})`
+                  : ''
+              } · ${selectedComplaint.studentEmail}`
             : ''
         }
         maxWidth="max-w-4xl"
@@ -568,15 +591,15 @@ export function AdminComplaintsPage({
                   type="button"
                   disabled={aiLoading}
                   onClick={() => void handleRunAiSummary()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#123D32]/20 dark:border-[#D6B66B]/25 text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7] hover:bg-white dark:hover:bg-[#1E2E27]"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#9A792F] dark:text-[#D6B66B]" />
                   {aiLoading ? 'Analyzing…' : 'AI Case Summary'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setDeleteTarget(selectedComplaint)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 dark:border-red-900 text-red-600 text-xs font-medium hover:bg-red-50 dark:hover:bg-red-950/40"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-red-200 dark:border-red-900 text-red-600 text-xs font-medium hover:bg-red-50 dark:hover:bg-red-950/40"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   Delete Complaint
@@ -585,14 +608,14 @@ export function AdminComplaintsPage({
             </div>
 
             {aiSummary && (
-              <div className="rounded-lg border border-blue-200 dark:border-blue-900 bg-blue-50/50 dark:bg-blue-950/20 p-4 space-y-2 text-xs">
-                <p className="font-semibold text-[#0F294A] dark:text-blue-400">
+              <div className="royal-glass-subtle rounded-xl p-4 space-y-2 text-xs">
+                <p className="font-semibold text-[#123D32] dark:text-[#D6B66B]">
                   AI Administrative Brief (Advisory Only)
                 </p>
-                <p className="text-slate-700 dark:text-slate-200 leading-relaxed">
+                <p className="text-[#18251F] dark:text-[#F5F1E7] leading-relaxed">
                   {aiSummary.executiveSummary}
                 </p>
-                <p className="text-slate-600 dark:text-slate-300">
+                <p className="text-[#4C5E55] dark:text-[#C5D1C5]">
                   <span className="font-semibold">Recommended Next Step:</span>{' '}
                   {aiSummary.recommendedAction}
                 </p>
@@ -601,8 +624,8 @@ export function AdminComplaintsPage({
 
             {selectedComplaint.attachments.length > 0 && (
               <div className="space-y-2">
-                <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                  <Paperclip className="w-3.5 h-3.5" />
+                <p className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7] flex items-center gap-1.5">
+                  <Paperclip className="w-3.5 h-3.5 text-[#9A792F] dark:text-[#D6B66B]" />
                   Evidence Attachments ({selectedComplaint.attachments.length})
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -627,10 +650,10 @@ export function AdminComplaintsPage({
               </div>
             )}
 
-            <form onSubmit={handleSaveAdminUpdate} className="space-y-4 border-t border-slate-200 dark:border-slate-800 pt-4">
+            <form onSubmit={handleSaveAdminUpdate} className="space-y-4 border-t border-[#123D32]/12 dark:border-[#D6B66B]/15 pt-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2 space-y-1">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
                     Complaint Title
                   </label>
                   <input
@@ -638,12 +661,12 @@ export function AdminComplaintsPage({
                     required
                     value={editTitle}
                     onChange={(e) => setEditTitle(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border px-3 py-2 text-sm royal-input"
                   />
                 </div>
 
                 <div className="sm:col-span-2 space-y-1">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
                     Complaint Description
                   </label>
                   <textarea
@@ -651,18 +674,18 @@ export function AdminComplaintsPage({
                     required
                     value={editDescription}
                     onChange={(e) => setEditDescription(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border px-3 py-2 text-sm royal-input"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
                     Department
                   </label>
                   <select
                     value={editDepartmentId}
                     onChange={(e) => setEditDepartmentId(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs"
+                    className="w-full rounded-xl border px-3 py-2 text-xs royal-input"
                   >
                     {departments.map((d) => (
                       <option key={d.id} value={d.id}>
@@ -673,13 +696,13 @@ export function AdminComplaintsPage({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
                     Category
                   </label>
                   <select
                     value={editCategoryId}
                     onChange={(e) => setEditCategoryId(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs"
+                    className="w-full rounded-xl border px-3 py-2 text-xs royal-input"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -690,13 +713,13 @@ export function AdminComplaintsPage({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
                     Priority
                   </label>
                   <select
                     value={editPriority}
                     onChange={(e) => setEditPriority(e.target.value as ComplaintPriority)}
-                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs"
+                    className="w-full rounded-xl border px-3 py-2 text-xs royal-input"
                   >
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
@@ -706,13 +729,13 @@ export function AdminComplaintsPage({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
                     New Status
                   </label>
                   <select
                     value={newStatus}
                     onChange={(e) => setNewStatus(e.target.value as ComplaintStatus)}
-                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs font-semibold"
+                    className="w-full rounded-xl border px-3 py-2 text-xs font-semibold royal-input"
                   >
                     <option value="pending">Pending</option>
                     <option value="under_review">Under Review</option>
@@ -735,7 +758,7 @@ export function AdminComplaintsPage({
                     value={rejectionReason}
                     onChange={(e) => setRejectionReason(e.target.value)}
                     placeholder="Provide clear written justification visible to the student…"
-                    className="w-full rounded-lg border border-red-300 dark:border-red-800 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-red-300 dark:border-red-800 bg-white dark:bg-[#0D1612] px-3 py-2 text-sm"
                   />
                 </div>
               )}
@@ -750,24 +773,24 @@ export function AdminComplaintsPage({
                     value={resolutionNotes}
                     onChange={(e) => setResolutionNotes(e.target.value)}
                     placeholder="Summarize the corrective actions taken to resolve this complaint…"
-                    className="w-full rounded-lg border border-emerald-300 dark:border-emerald-800 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-emerald-300 dark:border-emerald-800 bg-white dark:bg-[#0D1612] px-3 py-2 text-sm"
                   />
                 </div>
               )}
 
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                  <label className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
                     Add Administrative Remark
                   </label>
-                  <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800">
+                  <div className="flex items-center gap-1 p-0.5 rounded-xl bg-[#123D32]/8 dark:bg-[#0D1612]">
                     <button
                       type="button"
                       onClick={() => setVisibility('public')}
-                      className={`px-2.5 py-1 text-[11px] font-medium rounded-md ${
+                      className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg ${
                         visibility === 'public'
-                          ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                          : 'text-slate-600 dark:text-slate-400'
+                          ? 'bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] shadow-xs'
+                          : 'text-[#55665D] dark:text-[#A9B7A8]'
                       }`}
                     >
                       Student-Visible
@@ -775,10 +798,10 @@ export function AdminComplaintsPage({
                     <button
                       type="button"
                       onClick={() => setVisibility('internal')}
-                      className={`px-2.5 py-1 text-[11px] font-medium rounded-md ${
+                      className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg ${
                         visibility === 'internal'
-                          ? 'bg-white dark:bg-slate-900 text-amber-700 dark:text-amber-400 shadow-xs'
-                          : 'text-slate-600 dark:text-slate-400'
+                          ? 'bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] shadow-xs'
+                          : 'text-[#55665D] dark:text-[#A9B7A8]'
                       }`}
                     >
                       Internal Only
@@ -794,17 +817,17 @@ export function AdminComplaintsPage({
                       ? 'Private internal admin note (never visible to the student)…'
                       : 'Public remark that will notify the student…'
                   }
-                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+                  className="w-full rounded-xl border px-3 py-2 text-sm royal-input"
                 />
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <label className="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                <label className="inline-flex items-center gap-2 text-xs text-[#4C5E55] dark:text-[#C5D1C5]">
                   <input
                     type="checkbox"
                     checked={assignToSelf}
                     onChange={(e) => setAssignToSelf(e.target.checked)}
-                    className="rounded border-slate-300"
+                    className="rounded border-[#123D32]/30 accent-[#123D32] dark:accent-[#D6B66B]"
                   />
                   Assign this complaint to me ({profile.fullName})
                 </label>
@@ -812,14 +835,14 @@ export function AdminComplaintsPage({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2.5 rounded-lg bg-[#0F294A] dark:bg-blue-600 text-white text-xs font-semibold hover:bg-[#173A66] transition-colors disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-xl bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] text-xs font-semibold hover:bg-[#0D2E26] dark:hover:bg-[#E2C682] transition-colors disabled:opacity-50"
                 >
                   {saving ? 'Saving Changes…' : 'Save & Update Complaint'}
                 </button>
               </div>
             </form>
 
-            <div className="border-t border-slate-200 dark:border-slate-800 pt-4">
+            <div className="border-t border-[#123D32]/12 dark:border-[#D6B66B]/15 pt-4">
               <ComplaintStatusTimeline currentStatus={selectedComplaint.status} updates={updates} />
             </div>
           </div>

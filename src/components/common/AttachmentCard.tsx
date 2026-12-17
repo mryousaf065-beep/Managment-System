@@ -12,6 +12,7 @@ import {
   getComplaintAttachmentSignedUrl,
   isSupabaseAttachment,
 } from '../../services/complaintAttachmentService';
+import { sanitizeSafeHttpsUrl } from '../../services/storageService';
 import type { ComplaintAttachment } from '../../types';
 
 export function AttachmentCard({
@@ -26,18 +27,17 @@ export function AttachmentCard({
   compact?: boolean;
 }) {
   const isSupabase = isSupabaseAttachment(attachment);
-  const [signedUrl, setSignedUrl] = useState<string>(() =>
-    isSupabase ? '' : attachment.url || ''
-  );
+  const safeLegacyUrl = sanitizeSafeHttpsUrl(attachment.url);
+  const [signedUrl, setSignedUrl] = useState<string>(() => (isSupabase ? '' : safeLegacyUrl));
   const [loadingUrl, setLoadingUrl] = useState<boolean>(isSupabase);
   const [urlError, setUrlError] = useState<string>('');
   const [imgError, setImgError] = useState(false);
 
   const loadSignedUrl = useCallback(async () => {
     if (!isSupabase) {
-      setSignedUrl(attachment.url || '');
+      setSignedUrl(safeLegacyUrl);
       setLoadingUrl(false);
-      setUrlError(attachment.url ? '' : 'Attachment URL unavailable.');
+      setUrlError(safeLegacyUrl ? '' : 'Attachment URL unavailable or invalid.');
       return;
     }
 
@@ -46,21 +46,21 @@ export function AttachmentCard({
     setImgError(false);
     try {
       const url = await getComplaintAttachmentSignedUrl(attachment);
-      setSignedUrl(url);
+      setSignedUrl(sanitizeSafeHttpsUrl(url));
     } catch (err: unknown) {
       setSignedUrl('');
       setUrlError(err instanceof Error ? err.message : 'Unable to generate secure file link.');
     } finally {
       setLoadingUrl(false);
     }
-  }, [attachment, isSupabase]);
+  }, [attachment, isSupabase, safeLegacyUrl]);
 
   useEffect(() => {
     let active = true;
     if (!isSupabase) {
-      setSignedUrl(attachment.url || '');
+      setSignedUrl(safeLegacyUrl);
       setLoadingUrl(false);
-      setUrlError(attachment.url ? '' : 'Attachment URL unavailable.');
+      setUrlError(safeLegacyUrl ? '' : 'Attachment URL unavailable or invalid.');
       return;
     }
 
@@ -87,7 +87,7 @@ export function AttachmentCard({
     return () => {
       active = false;
     };
-  }, [attachment, isSupabase]);
+  }, [attachment, isSupabase, safeLegacyUrl]);
 
   const mime = attachment.mimeType || attachment.type || '';
   const isImage = mime.startsWith('image/');
@@ -99,9 +99,9 @@ export function AttachmentCard({
 
   return (
     <div
-      className={`rounded-lg border border-slate-200 dark:border-slate-700 ${
-        compact ? 'p-2' : 'p-2.5'
-      } text-xs bg-white dark:bg-slate-900/50 space-y-1.5`}
+      className={`rounded-xl border border-[#123D32]/14 dark:border-[#D6B66B]/18 ${
+        compact ? 'p-2.5' : 'p-3'
+      } text-xs bg-[#F5F1E7]/50 dark:bg-[#0F1A15]/70 space-y-1.5 transition-colors hover:border-[#123D32]/30 dark:hover:border-[#D6B66B]/35`}
     >
       <div className="flex items-center justify-between gap-2.5">
         {signedUrl ? (
@@ -118,27 +118,27 @@ export function AttachmentCard({
                   alt={attachment.name}
                   referrerPolicy="no-referrer"
                   onError={() => setImgError(true)}
-                  className={`${thumbSize} rounded-md object-cover border border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100 dark:bg-slate-800`}
+                  className={`${thumbSize} rounded-lg object-cover border border-[#123D32]/15 dark:border-[#D6B66B]/20 shrink-0 bg-white dark:bg-[#18251F]`}
                 />
               ) : (
                 <div
-                  className={`${thumbSize} rounded-md bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0`}
+                  className={`${thumbSize} rounded-lg bg-[#123D32]/10 dark:bg-[#D6B66B]/15 text-[#123D32] dark:text-[#D6B66B] flex items-center justify-center shrink-0`}
                 >
                   <ImageIcon className="w-4 h-4" />
                 </div>
               )
             ) : (
               <div
-                className={`${thumbSize} rounded-md bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0`}
+                className={`${thumbSize} rounded-lg bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0`}
               >
                 <FileText className="w-4 h-4" />
               </div>
             )}
             <span className="min-w-0">
-              <span className="block truncate font-medium text-slate-800 dark:text-slate-200">
+              <span className="block truncate font-semibold text-[#18251F] dark:text-[#F5F1E7]">
                 {attachment.name}
               </span>
-              <span className="block text-[11px] text-slate-400 tabular-nums mt-0.5">
+              <span className="block text-[11px] text-[#55665D] dark:text-[#A9B7A8] tabular-nums mt-0.5">
                 {isImage ? 'Image' : 'PDF'} · {sizeText}
               </span>
             </span>
@@ -146,7 +146,7 @@ export function AttachmentCard({
         ) : (
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <div
-              className={`${thumbSize} rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center shrink-0`}
+              className={`${thumbSize} rounded-lg bg-[#123D32]/8 dark:bg-[#1E2E27] text-[#55665D] dark:text-[#A9B7A8] flex items-center justify-center shrink-0`}
             >
               {loadingUrl ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -157,10 +157,10 @@ export function AttachmentCard({
               )}
             </div>
             <div className="min-w-0">
-              <p className="truncate font-medium text-slate-800 dark:text-slate-200">
+              <p className="truncate font-semibold text-[#18251F] dark:text-[#F5F1E7]">
                 {attachment.name}
               </p>
-              <p className="text-[11px] text-slate-400 tabular-nums mt-0.5">
+              <p className="text-[11px] text-[#55665D] dark:text-[#A9B7A8] tabular-nums mt-0.5">
                 {loadingUrl ? 'Preparing secure preview…' : `${isImage ? 'Image' : 'PDF'} · ${sizeText}`}
               </p>
             </div>
@@ -173,7 +173,7 @@ export function AttachmentCard({
               href={signedUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 p-1.5 rounded-md text-[#0F294A] dark:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="inline-flex items-center gap-1 p-1.5 rounded-lg text-[#123D32] dark:text-[#D6B66B] hover:bg-[#123D32]/10 dark:hover:bg-[#D6B66B]/10 transition-colors"
               title={`Open ${attachment.name}`}
               aria-label={`Open ${attachment.name}`}
             >
@@ -184,7 +184,7 @@ export function AttachmentCard({
             <button
               type="button"
               onClick={() => void loadSignedUrl()}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-[11px] font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[#123D32]/20 dark:border-[#D6B66B]/25 text-[11px] font-medium text-[#18251F] dark:text-[#F5F1E7] hover:bg-white dark:hover:bg-[#1E2E27]"
               title="Retry signed URL"
             >
               <RotateCw className="w-3 h-3" />
@@ -196,7 +196,7 @@ export function AttachmentCard({
               type="button"
               disabled={deleting}
               onClick={onDelete}
-              className="p-1.5 rounded-md text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors disabled:opacity-50"
+              className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors disabled:opacity-50"
               title={`Delete ${attachment.name}`}
               aria-label={`Delete ${attachment.name}`}
             >
@@ -211,7 +211,7 @@ export function AttachmentCard({
       </div>
 
       {urlError && (
-        <p className="flex items-center gap-1.5 text-[11px] text-amber-700 dark:text-amber-400 leading-snug pt-0.5">
+        <p className="flex items-center gap-1.5 text-[11px] text-[#8F6510] dark:text-[#D6B66B] leading-snug pt-0.5">
           <AlertCircle className="w-3.5 h-3.5 shrink-0" />
           <span className="truncate">{urlError}</span>
         </p>

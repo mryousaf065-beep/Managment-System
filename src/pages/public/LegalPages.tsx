@@ -1,12 +1,13 @@
 import React from 'react';
 import { ShieldCheck, FileText, ArrowRight } from 'lucide-react';
+import { AcademicReveal } from '../../components/common/AcademicMotion';
 import type { PublicRoutePath } from '../../lib/routes';
 
 export function PrivacyPolicyPage({ onNavigate }: { onNavigate: (path: PublicRoutePath) => void }) {
   const sections = [
     {
       title: '1. Information We Collect',
-      body: 'When you register or use the KUST University Complaint Management System, we collect your name, email address, optional student registration ID, department, phone number, complaint descriptions, supporting file attachments (stored in Firebase Cloud Storage), and resolution feedback.',
+      body: 'When you register or use the KUST University Complaint Management System, we collect your name, email address, optional student registration ID, department, phone number, complaint descriptions, supporting file attachments (stored in Supabase Storage), and resolution feedback.',
     },
     {
       title: '2. How We Use Information',
@@ -14,7 +15,7 @@ export function PrivacyPolicyPage({ onNavigate }: { onNavigate: (path: PublicRou
     },
     {
       title: '3. Complaint Confidentiality & Access Isolation',
-      body: 'Student profiles, complaints, and uploaded attachments are protected by Firestore and Cloud Storage security rules. Students can read only their own submissions and public administrative remarks. Internal coordination remarks are restricted exclusively to authorized administrators.',
+      body: 'Student profiles, complaints, and uploaded attachments are protected by Firestore and storage security rules. Students can read only their own submissions and public administrative remarks. Internal coordination remarks are restricted exclusively to authorized administrators.',
     },
     {
       title: '4. Account Security',
@@ -32,27 +33,26 @@ export function PrivacyPolicyPage({ onNavigate }: { onNavigate: (path: PublicRou
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-8">
-      <header className="space-y-3 border-b border-slate-200 dark:border-slate-800 pb-6">
-        <div className="flex items-center gap-2 text-[#0F294A] dark:text-blue-400">
+      <AcademicReveal className="space-y-3 border-b border-[#123D32]/12 dark:border-[#D6B66B]/15 pb-6">
+        <div className="flex items-center gap-2 text-[#9A792F] dark:text-[#D6B66B]">
           <ShieldCheck className="w-5 h-5" />
-          <span className="text-xs font-semibold uppercase tracking-wider">Legal & Privacy</span>
+          <span className="text-xs font-semibold uppercase tracking-[0.14em]">Legal & Privacy</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-bold font-display text-[#123D32] dark:text-[#F5F1E7] tracking-tight">
           Privacy Policy
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8]">
           KUST University Complaint Management System · Data Handling & Privacy Commitments
         </p>
-      </header>
+      </AcademicReveal>
 
-      <div className="space-y-6">
+      <div className="space-y-5">
         {sections.map((sec) => (
-          <section
-            key={sec.title}
-            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-2"
-          >
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">{sec.title}</h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{sec.body}</p>
+          <section key={sec.title} className="royal-glass rounded-2xl p-6 space-y-2">
+            <h2 className="text-base font-bold font-display text-[#18251F] dark:text-[#F5F1E7]">
+              {sec.title}
+            </h2>
+            <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8] leading-relaxed">{sec.body}</p>
           </section>
         ))}
       </div>
@@ -61,7 +61,7 @@ export function PrivacyPolicyPage({ onNavigate }: { onNavigate: (path: PublicRou
         <button
           type="button"
           onClick={() => onNavigate('/terms')}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F294A] dark:text-blue-400 hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#123D32] dark:text-[#D6B66B] hover:underline"
         >
           <span>View Terms & Conditions</span>
           <ArrowRight className="w-4 h-4" />
@@ -69,7 +69,7 @@ export function PrivacyPolicyPage({ onNavigate }: { onNavigate: (path: PublicRou
         <button
           type="button"
           onClick={() => onNavigate('/contact')}
-          className="text-sm font-medium text-slate-600 dark:text-slate-300 hover:underline"
+          className="text-sm font-medium text-[#4C5E55] dark:text-[#A9B7A8] hover:underline"
         >
           Questions? Contact Support
         </button>
@@ -108,27 +108,26 @@ export function TermsPage({ onNavigate }: { onNavigate: (path: PublicRoutePath) 
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-8">
-      <header className="space-y-3 border-b border-slate-200 dark:border-slate-800 pb-6">
-        <div className="flex items-center gap-2 text-[#0F294A] dark:text-blue-400">
+      <AcademicReveal className="space-y-3 border-b border-[#123D32]/12 dark:border-[#D6B66B]/15 pb-6">
+        <div className="flex items-center gap-2 text-[#9A792F] dark:text-[#D6B66B]">
           <FileText className="w-5 h-5" />
-          <span className="text-xs font-semibold uppercase tracking-wider">Portal Governance</span>
+          <span className="text-xs font-semibold uppercase tracking-[0.14em]">Portal Governance</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-bold font-display text-[#123D32] dark:text-[#F5F1E7] tracking-tight">
           Terms & Conditions
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8]">
           KUST University Complaint Management System · Acceptable Use & Portal Policies
         </p>
-      </header>
+      </AcademicReveal>
 
-      <div className="space-y-6">
+      <div className="space-y-5">
         {sections.map((sec) => (
-          <section
-            key={sec.title}
-            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-2"
-          >
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">{sec.title}</h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{sec.body}</p>
+          <section key={sec.title} className="royal-glass rounded-2xl p-6 space-y-2">
+            <h2 className="text-base font-bold font-display text-[#18251F] dark:text-[#F5F1E7]">
+              {sec.title}
+            </h2>
+            <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8] leading-relaxed">{sec.body}</p>
           </section>
         ))}
       </div>
@@ -137,7 +136,7 @@ export function TermsPage({ onNavigate }: { onNavigate: (path: PublicRoutePath) 
         <button
           type="button"
           onClick={() => onNavigate('/privacy')}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F294A] dark:text-blue-400 hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#123D32] dark:text-[#D6B66B] hover:underline"
         >
           <span>View Privacy Policy</span>
           <ArrowRight className="w-4 h-4" />
@@ -145,7 +144,7 @@ export function TermsPage({ onNavigate }: { onNavigate: (path: PublicRoutePath) 
         <button
           type="button"
           onClick={() => onNavigate('/guidelines')}
-          className="text-sm font-medium text-slate-600 dark:text-slate-300 hover:underline"
+          className="text-sm font-medium text-[#4C5E55] dark:text-[#A9B7A8] hover:underline"
         >
           Read Complaint Guidelines
         </button>

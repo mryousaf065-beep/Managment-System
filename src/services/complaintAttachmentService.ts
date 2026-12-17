@@ -10,6 +10,7 @@ import {
   buildUniqueFileName,
   createSignedStorageUrl,
   deleteStorageObject,
+  sanitizeSafeHttpsUrl,
   StorageUploadError,
   uploadObjectToSupabase,
   type UploadFileProgress,
@@ -197,8 +198,9 @@ export async function getComplaintAttachmentSignedUrl(
   }
 
   // Backward compatibility for legacy records stored with direct HTTPS URLs
-  if (attachment.url && attachment.url.startsWith('https://')) {
-    return attachment.url;
+  const safeLegacyUrl = sanitizeSafeHttpsUrl(attachment.url);
+  if (safeLegacyUrl) {
+    return safeLegacyUrl;
   }
 
   throw new StorageUploadError({

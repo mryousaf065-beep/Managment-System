@@ -33,14 +33,8 @@ import {
 } from '../lib/validation';
 import {
   deleteStorageFile,
-  verifyImageUrlLoadable,
   type UploadProgressSummary,
 } from './storageService';
-import {
-  uploadProfilePicture,
-  getProfilePictureSignedUrl,
-  removeProfilePictureFile,
-} from './profilePictureService';
 import {
   uploadComplaintAttachments,
   cleanupUploadedAttachments,
@@ -48,10 +42,16 @@ import {
   deleteComplaintAttachmentFile,
   isSupabaseAttachment,
 } from './complaintAttachmentService';
+import {
+  STUDENT_ID_DEPARTMENT_CONFIGS,
+  normalizeStudentId,
+  validateStudentIdForDepartment,
+} from '../lib/studentIdConfig';
 import type {
   UserProfile,
   UserRole,
   AccountStatus,
+  StudentVerificationStatus,
   Department,
   Category,
   Complaint,
@@ -83,18 +83,17 @@ function generateDocId(prefix = 'doc'): string {
 }
 
 function mapUser(data: Record<string, unknown>): UserProfile {
+  const role = (data.role as UserRole) || 'student';
+  const rawVerification = data.studentVerificationStatus as StudentVerificationStatus | undefined;
   return {
     uid: String(data.uid || ''),
     fullName: String(data.fullName || ''),
     email: String(data.email || ''),
-    photoURL: String(data.photoURL || ''),
-    photoStorageProvider:
-      (data.photoStorageProvider as UserProfile['photoStorageProvider']) || '',
-    photoStoragePath: String(data.photoStoragePath || ''),
-    photoUpdatedAt: toDate(data.photoUpdatedAt),
-    role: (data.role as UserRole) || 'student',
+    role,
     department: String(data.department || ''),
     studentId: String(data.studentId || ''),
+    studentVerificationStatus:
+      rawVerification || (role === 'student' ? 'unverified' : undefined),
     phone: String(data.phone || ''),
     accountStatus: (data.accountStatus as AccountStatus) || 'active',
     createdAt: toDate(data.createdAt),
@@ -136,6 +135,8 @@ function mapComplaint(data: Record<string, unknown>): Complaint {
     studentId: String(data.studentId || ''),
     studentName: String(data.studentName || ''),
     studentEmail: String(data.studentEmail || ''),
+    studentRegistrationId: String(data.studentRegistrationId || ''),
+    studentDepartment: String(data.studentDepartment || ''),
     title: String(data.title || ''),
     description: String(data.description || ''),
     categoryId: String(data.categoryId || ''),
@@ -237,8 +238,20 @@ function mapActivityLog(data: Record<string, unknown>): ActivityLog {
 
 export async function ensureUserProfile(
   firebaseUser: FirebaseUser,
-  overrideName?: string
+  registrationDetails?:
+    | string
+    | {
+        fullName?: string;
+        studentId?: string;
+        department?: string;
+        departments?: Department[];
+      }
 ): Promise<UserProfile> {
+  const details =
+    typeof registrationDetails === 'string'
+      ? { fullName: registrationDetails }
+      : registrationDetails || {};
+
   const userRef = doc(db, 'users', firebaseUser.uid);
   let snap;
   try {
@@ -276,23 +289,117 @@ export async function ensureUserProfile(
 
   const initialRole: UserRole = isBootstrappedSuper ? 'super_admin' : 'student';
   const rawName =
-    overrideName?.trim() ||
+    details.fullName?.trim() ||
     firebaseUser.displayName?.trim() ||
     firebaseUser.email?.split('@')[0] ||
     'KUST Member';
-  const fullName = sanitizeText(rawName, VALIDATION_LIMITS.fullNameMax);
+  const sanitizedName = sanitizeText(rawName, VALIDATION_LIMITS.fullNameMax);
+  const fullName = sanitizedName.length >= 2 ? sanitizedName : 'KUST Member';
   const email = sanitizeText(firebaseUser.email || '', 200);
-  const photoURL = sanitizeText(firebaseUser.photoURL || '', 1000);
+
+  let cleanDepartment = '';
+  let cleanStudentId = '';
+
+  if (!isBootstrappedSuper && (details.studentId || details.department)) {
+    const check = validateStudentIdForDepartment(
+      details.studentId || '',
+      details.department || '',
+      details.departments || []
+    );
+    if (!check.valid) {
+      throw new Error(check.error || 'Invalid Student ID or department.');
+    }
+    cleanDepartment = sanitizeText(details.department || '', 120);
+    cleanStudentId = check.normalizedId;
+  }
+
+  if (cleanStudentId && !isBootstrappedSuper) {
+    const sidRef = doc(db, 'studentIds', cleanStudentId);
+    try {
+      await runTransaction(db, async (tx) => {
+        const existingUserSnap = await tx.get(userRef);
+        if (existingUserSnap.exists()) {
+          return;
+        }
+        const existingSidSnap = await tx.get(sidRef);
+        if (existingSidSnap.exists() && existingSidSnap.data().uid !== firebaseUser.uid) {
+          throw new Error(
+            `Student ID "${cleanStudentId}" is already registered to another student account.`
+          );
+        }
+
+        tx.set(sidRef, {
+          studentId: cleanStudentId,
+          uid: firebaseUser.uid,
+          department: cleanDepartment,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+
+        tx.set(userRef, {
+          uid: firebaseUser.uid,
+          fullName,
+          email,
+          photoURL: '',
+          role: 'student',
+          department: cleanDepartment,
+          studentId: cleanStudentId,
+          studentVerificationStatus: 'unverified',
+          phone: '',
+          accountStatus: 'active',
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+          deletedAt: null,
+          deletedBy: '',
+        });
+
+        const notifId = generateDocId('notif');
+        tx.set(doc(db, 'notifications', notifId), {
+          id: notifId,
+          userId: 'admins',
+          targetRole: 'admin',
+          title: 'New Student Registered',
+          message: `${fullName} (${cleanStudentId}, ${cleanDepartment}) registered on the KUST Complaint Portal.`,
+          type: 'user_registered',
+          relatedComplaintId: '',
+          isRead: false,
+          createdAt: serverTimestamp(),
+        });
+
+        const logId = generateDocId('log');
+        tx.set(doc(db, 'activityLogs', logId), {
+          id: logId,
+          actorId: firebaseUser.uid,
+          actorName: fullName,
+          actorRole: 'student',
+          actionType: 'USER_REGISTERED',
+          targetId: firebaseUser.uid,
+          targetType: 'user',
+          description: `${fullName} (${email}) registered with Student ID ${cleanStudentId} (${cleanDepartment}).`,
+          createdAt: serverTimestamp(),
+        });
+      });
+    } catch (err) {
+      if (err instanceof Error && err.message.includes('already registered')) {
+        throw err;
+      }
+      handleFirestoreError(err, OperationType.CREATE, `users/${firebaseUser.uid}`);
+    }
+
+    const createdSnap = await getDoc(userRef);
+    return mapUser(createdSnap.data() as Record<string, unknown>);
+  }
 
   const batch = writeBatch(db);
   batch.set(userRef, {
     uid: firebaseUser.uid,
-    fullName: fullName.length >= 2 ? fullName : 'KUST Member',
+    fullName,
     email,
-    photoURL,
+    photoURL: '',
     role: initialRole,
-    department: '',
-    studentId: '',
+    department: cleanDepartment,
+    studentId: cleanStudentId,
+    ...(initialRole === 'student' ? { studentVerificationStatus: 'unverified' } : {}),
     phone: '',
     accountStatus: 'active',
     createdAt: serverTimestamp(),
@@ -329,7 +436,7 @@ export async function ensureUserProfile(
   batch.set(doc(db, 'activityLogs', logId), {
     id: logId,
     actorId: firebaseUser.uid,
-    actorName: fullName.length >= 2 ? fullName : 'KUST Member',
+    actorName: fullName,
     actorRole: initialRole,
     actionType: 'USER_REGISTERED',
     targetId: firebaseUser.uid,
@@ -348,6 +455,93 @@ export async function ensureUserProfile(
   return mapUser(createdSnap.data() as Record<string, unknown>);
 }
 
+export async function completeStudentRegistrationProfile(
+  uid: string,
+  input: {
+    fullName: string;
+    studentId: string;
+    department: string;
+  },
+  liveDepartments: Department[] = []
+): Promise<UserProfile> {
+  const fullName = sanitizeText(input.fullName, VALIDATION_LIMITS.fullNameMax);
+  if (fullName.length < VALIDATION_LIMITS.fullNameMin) {
+    throw new Error('Please enter your full name (minimum 2 characters).');
+  }
+  const cleanDept = sanitizeText(input.department, 120);
+  const check = validateStudentIdForDepartment(input.studentId, cleanDept, liveDepartments);
+  if (!check.valid) {
+    throw new Error(check.error || 'Invalid Student ID for selected department.');
+  }
+  const normalizedSid = check.normalizedId;
+  const userRef = doc(db, 'users', uid);
+  const sidRef = doc(db, 'studentIds', normalizedSid);
+
+  try {
+    await runTransaction(db, async (tx) => {
+      const [userSnap, sidSnap] = await Promise.all([tx.get(userRef), tx.get(sidRef)]);
+      if (!userSnap.exists()) {
+        throw new Error('User profile record was not found. Please sign in again.');
+      }
+      const existingData = userSnap.data() as Record<string, unknown>;
+      const existingSid = String(existingData.studentId || '').trim();
+      if (existingSid && existingSid !== normalizedSid) {
+        throw new Error('Your Student ID is already locked. Contact KUST Administration to update it.');
+      }
+      if (sidSnap.exists() && sidSnap.data().uid !== uid) {
+        throw new Error(
+          `Student ID "${normalizedSid}" is already registered to another student account.`
+        );
+      }
+
+      if (!sidSnap.exists()) {
+        tx.set(sidRef, {
+          studentId: normalizedSid,
+          uid,
+          department: cleanDept,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      }
+
+      tx.update(userRef, {
+        fullName,
+        department: cleanDept,
+        studentId: normalizedSid,
+        studentVerificationStatus:
+          (existingData.studentVerificationStatus as StudentVerificationStatus) || 'unverified',
+        updatedAt: serverTimestamp(),
+      });
+
+      const logId = generateDocId('log');
+      tx.set(doc(db, 'activityLogs', logId), {
+        id: logId,
+        actorId: uid,
+        actorName: fullName,
+        actorRole: (existingData.role as UserRole) || 'student',
+        actionType: 'PROFILE_UPDATED',
+        targetId: uid,
+        targetType: 'user',
+        description: `${fullName} completed student profile with ID ${normalizedSid} (${cleanDept}).`,
+        createdAt: serverTimestamp(),
+      });
+    });
+  } catch (err) {
+    if (
+      err instanceof Error &&
+      (err.message.includes('already registered') ||
+        err.message.includes('already locked') ||
+        err.message.includes('not found'))
+    ) {
+      throw err;
+    }
+    handleFirestoreError(err, OperationType.UPDATE, `users/${uid}`);
+  }
+
+  const updatedSnap = await getDoc(userRef);
+  return mapUser(updatedSnap.data() as Record<string, unknown>);
+}
+
 export async function updateOwnProfile(
   uid: string,
   actor: UserProfile,
@@ -356,34 +550,83 @@ export async function updateOwnProfile(
     department: string;
     studentId: string;
     phone: string;
-    photoURL?: string;
-    photoStorageProvider?: 'supabase' | 'firebase' | 'google' | '';
-    photoStoragePath?: string;
-    updatePhotoTimestamp?: boolean;
-  }
+  },
+  liveDepartments: Department[] = []
 ) {
   const userRef = doc(db, 'users', uid);
   const fullName = sanitizeText(updates.fullName, VALIDATION_LIMITS.fullNameMax);
+  const cleanPhone = sanitizeText(updates.phone, 30);
+
+  // If a student does not yet have a Student ID set, validate & reserve atomically
+  if (actor.role === 'student' && !actor.studentId.trim() && updates.studentId.trim()) {
+    const cleanDept = sanitizeText(updates.department, 120);
+    const check = validateStudentIdForDepartment(updates.studentId, cleanDept, liveDepartments);
+    if (!check.valid) {
+      throw new Error(check.error || 'Invalid Student ID.');
+    }
+    const normalizedSid = check.normalizedId;
+    const sidRef = doc(db, 'studentIds', normalizedSid);
+
+    try {
+      await runTransaction(db, async (tx) => {
+        const sidSnap = await tx.get(sidRef);
+        if (sidSnap.exists() && sidSnap.data().uid !== uid) {
+          throw new Error(
+            `Student ID "${normalizedSid}" is already registered to another student account.`
+          );
+        }
+        if (!sidSnap.exists()) {
+          tx.set(sidRef, {
+            studentId: normalizedSid,
+            uid,
+            department: cleanDept,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        }
+        tx.update(userRef, {
+          fullName,
+          department: cleanDept,
+          studentId: normalizedSid,
+          phone: cleanPhone,
+          updatedAt: serverTimestamp(),
+        });
+        const logId = generateDocId('log');
+        tx.set(doc(db, 'activityLogs', logId), {
+          id: logId,
+          actorId: actor.uid,
+          actorName: fullName,
+          actorRole: actor.role,
+          actionType: 'PROFILE_UPDATED',
+          targetId: uid,
+          targetType: 'user',
+          description: `${fullName} updated profile and registered Student ID ${normalizedSid}.`,
+          createdAt: serverTimestamp(),
+        });
+      });
+      return;
+    } catch (err) {
+      if (err instanceof Error && err.message.includes('already registered')) {
+        throw err;
+      }
+      handleFirestoreError(err, OperationType.UPDATE, `users/${uid}`);
+    }
+  }
+
+  // Once Student ID is assigned, students cannot alter studentId or department themselves
   const payload: Record<string, unknown> = {
     fullName,
-    department: sanitizeText(updates.department, 120),
-    studentId: sanitizeText(updates.studentId, 60),
-    phone: sanitizeText(updates.phone, 30),
+    department:
+      actor.role === 'student' && actor.studentId.trim()
+        ? actor.department
+        : sanitizeText(updates.department, 120),
+    studentId:
+      actor.role === 'student' && actor.studentId.trim()
+        ? actor.studentId
+        : normalizeStudentId(sanitizeText(updates.studentId, 60)),
+    phone: cleanPhone,
     updatedAt: serverTimestamp(),
   };
-  if (typeof updates.photoURL === 'string') {
-    payload.photoURL = sanitizeText(updates.photoURL, 1000);
-  }
-  if (typeof updates.photoStorageProvider === 'string') {
-    payload.photoStorageProvider = updates.photoStorageProvider;
-  }
-  if (typeof updates.photoStoragePath === 'string') {
-    payload.photoStoragePath = sanitizeText(updates.photoStoragePath, 400);
-  }
-  if (updates.updatePhotoTimestamp) {
-    payload.photoUpdatedAt =
-      updates.photoStorageProvider === 'supabase' ? serverTimestamp() : null;
-  }
 
   const batch = writeBatch(db);
   batch.update(userRef, payload);
@@ -411,19 +654,14 @@ export async function updateOwnProfile(
 // SEEDING DEFAULT DEPARTMENTS, CATEGORIES & SETTINGS
 // ==========================================
 
-const DEFAULT_DEPARTMENTS: Array<{ id: string; name: string; code: string; description: string; headEmail: string }> = [
-  { id: 'dept_cs', name: 'Computer Science', code: 'CS', description: 'Department of Computer Science & Software Systems', headEmail: 'hod.cs@kust.edu.pk' },
-  { id: 'dept_ds', name: 'Data Science', code: 'DS', description: 'Department of Data Science & Analytics', headEmail: 'hod.ds@kust.edu.pk' },
-  { id: 'dept_math', name: 'Mathematics', code: 'MATH', description: 'Department of Pure and Applied Mathematics', headEmail: 'hod.math@kust.edu.pk' },
-  { id: 'dept_eng', name: 'English', code: 'ENG', description: 'Department of English Literature & Linguistics', headEmail: 'hod.eng@kust.edu.pk' },
-  { id: 'dept_admin', name: 'Administration', code: 'ADMIN', description: 'Central University Administration & Operations', headEmail: 'registrar@kust.edu.pk' },
-  { id: 'dept_exam', name: 'Examination', code: 'EXAM', description: 'Controller of Examinations & Academic Records', headEmail: 'controller.exam@kust.edu.pk' },
-  { id: 'dept_fin', name: 'Finance', code: 'FIN', description: 'Treasurer Office, Tuition & Fee Affairs', headEmail: 'finance@kust.edu.pk' },
-  { id: 'dept_sa', name: 'Student Affairs', code: 'DSA', description: 'Directorate of Student Affairs & Discipline', headEmail: 'dsa@kust.edu.pk' },
-  { id: 'dept_lib', name: 'Library', code: 'LIB', description: 'Central Academic Library & Digital Repositories', headEmail: 'library@kust.edu.pk' },
-  { id: 'dept_hostel', name: 'Hostel', code: 'HST', description: 'Campus Residences & Hostel Management', headEmail: 'provost@kust.edu.pk' },
-  { id: 'dept_trans', name: 'Transport', code: 'TRN', description: 'University Shuttle & Campus Transport Office', headEmail: 'transport@kust.edu.pk' },
-];
+const DEFAULT_DEPARTMENTS: Array<{ id: string; name: string; code: string; description: string; headEmail: string }> =
+  STUDENT_ID_DEPARTMENT_CONFIGS.map((d) => ({
+    id: d.id,
+    name: d.name,
+    code: d.code,
+    description: d.description,
+    headEmail: d.headEmail,
+  }));
 
 const DEFAULT_CATEGORIES: Array<{ id: string; name: string; description: string; defaultDepartmentId: string }> = [
   { id: 'cat_academic', name: 'Academic Issues', description: 'Course registration, timetable conflicts, and curriculum matters', defaultDepartmentId: 'dept_admin' },
@@ -434,33 +672,50 @@ const DEFAULT_CATEGORIES: Array<{ id: string; name: string; description: string;
   { id: 'cat_hostel', name: 'Hostel Issues', description: 'Room maintenance, utilities, mess quality, and hostel allocation', defaultDepartmentId: 'dept_hostel' },
   { id: 'cat_transport', name: 'Transportation Issues', description: 'Bus routes, punctuality, shuttle passes, and fleet safety', defaultDepartmentId: 'dept_trans' },
   { id: 'cat_finance', name: 'Fee and Finance Issues', description: 'Fee challans, scholarships, refunds, and financial clearances', defaultDepartmentId: 'dept_fin' },
-  { id: 'cat_it', name: 'IT and Technical Issues', description: 'Campus Wi-Fi, LMS access, university email, and lab computers', defaultDepartmentId: 'dept_cs' },
+  { id: 'cat_it', name: 'IT and Technical Issues', description: 'Campus Wi-Fi, LMS access, university email, and lab computers', defaultDepartmentId: 'dept_it' },
   { id: 'cat_infra', name: 'Infrastructure Issues', description: 'Campus buildings, lighting, water supply, and accessibility', defaultDepartmentId: 'dept_admin' },
   { id: 'cat_other', name: 'Other', description: 'General grievances not listed under specific categories', defaultDepartmentId: 'dept_sa' },
 ];
 
 export async function seedInitialUniversityData(adminUid: string): Promise<void> {
   try {
-    const existingDepts = await getDocs(query(collection(db, 'departments'), limit(1)));
-    const existingCats = await getDocs(query(collection(db, 'categories'), limit(1)));
+    const existingDeptsSnap = await getDocs(query(collection(db, 'departments'), limit(100)));
+    const existingCatsSnap = await getDocs(query(collection(db, 'categories'), limit(10)));
     const settingsSnap = await getDoc(doc(db, 'systemSettings', 'general'));
 
-    if (!existingDepts.empty && !existingCats.empty && settingsSnap.exists()) {
+    const existingIds = new Set(existingDeptsSnap.docs.map((d) => d.id));
+    const existingCodes = new Set(
+      existingDeptsSnap.docs.map((d) => String(d.data().code || '').trim().toUpperCase())
+    );
+    const existingNames = new Set(
+      existingDeptsSnap.docs.map((d) => String(d.data().name || '').trim().toLowerCase())
+    );
+
+    const missingDepts = DEFAULT_DEPARTMENTS.filter((d) => {
+      const cfg = STUDENT_ID_DEPARTMENT_CONFIGS.find((c) => c.id === d.id);
+      const aliasMatched = cfg?.aliases?.some((a) => existingNames.has(a.toLowerCase()));
+      return (
+        !existingIds.has(d.id) &&
+        !existingCodes.has(d.code.toUpperCase()) &&
+        !existingNames.has(d.name.toLowerCase()) &&
+        !aliasMatched
+      );
+    });
+
+    if (missingDepts.length === 0 && !existingCatsSnap.empty && settingsSnap.exists()) {
       return;
     }
 
     const batch = writeBatch(db);
-    if (existingDepts.empty) {
-      for (const d of DEFAULT_DEPARTMENTS) {
-        batch.set(doc(db, 'departments', d.id), {
-          ...d,
-          isActive: true,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-      }
+    for (const d of missingDepts) {
+      batch.set(doc(db, 'departments', d.id), {
+        ...d,
+        isActive: true,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
     }
-    if (existingCats.empty) {
+    if (existingCatsSnap.empty) {
       for (const c of DEFAULT_CATEGORIES) {
         batch.set(doc(db, 'categories', c.id), {
           ...c,
@@ -786,11 +1041,7 @@ export async function saveSystemSettings(actor: UserProfile, settings: Omit<Syst
 // ==========================================
 
 export {
-  uploadProfilePicture,
-  getProfilePictureSignedUrl,
-  removeProfilePictureFile,
   deleteStorageFile,
-  verifyImageUrlLoadable,
   uploadComplaintAttachments,
   getComplaintAttachmentSignedUrl,
   deleteComplaintAttachmentFile,
@@ -906,6 +1157,8 @@ export async function submitComplaint(params: {
         studentId: params.student.uid,
         studentName: sanitizeText(params.student.fullName, 120),
         studentEmail: sanitizeText(params.student.email, 200),
+        studentRegistrationId: sanitizeText(params.student.studentId || '', 60),
+        studentDepartment: sanitizeText(params.student.department || '', 120),
         title: sanitizeText(params.title, VALIDATION_LIMITS.titleMax),
         description: sanitizeText(params.description, VALIDATION_LIMITS.descriptionMax),
         categoryId: params.category.id,
@@ -1435,22 +1688,37 @@ export async function updateStudentByAdmin(
     fullName: string;
     department: string;
     studentId: string;
+    studentVerificationStatus?: StudentVerificationStatus;
     phone: string;
     accountStatus: AccountStatus;
-  }
+  },
+  liveDepartments: Department[] = []
 ) {
-  const batch = writeBatch(db);
+  const cleanName = sanitizeText(updates.fullName, 120);
+  const cleanDept = sanitizeText(updates.department, 120);
+  const cleanPhone = sanitizeText(updates.phone, 30);
+  const normalizedNewSid = normalizeStudentId(sanitizeText(updates.studentId, 60));
+  const normalizedOldSid = normalizeStudentId(target.studentId || '');
+
+  if (normalizedNewSid && cleanDept) {
+    const check = validateStudentIdForDepartment(normalizedNewSid, cleanDept, liveDepartments);
+    if (!check.valid) {
+      throw new Error(check.error || 'Invalid Student ID format for selected department.');
+    }
+  }
+
   const isDeleting = updates.accountStatus === 'deleted';
-  batch.update(doc(db, 'users', target.uid), {
-    fullName: sanitizeText(updates.fullName, 120),
-    department: sanitizeText(updates.department, 120),
-    studentId: sanitizeText(updates.studentId, 60),
-    phone: sanitizeText(updates.phone, 30),
-    accountStatus: updates.accountStatus,
-    deletedAt: isDeleting ? serverTimestamp() : null,
-    deletedBy: isDeleting ? admin.uid : '',
-    updatedAt: serverTimestamp(),
-  });
+  const nextVerificationStatus: StudentVerificationStatus =
+    updates.studentVerificationStatus ||
+    target.studentVerificationStatus ||
+    'unverified';
+
+  const targetRef = doc(db, 'users', target.uid);
+  const newSidRef = normalizedNewSid ? doc(db, 'studentIds', normalizedNewSid) : null;
+  const oldSidRef =
+    normalizedOldSid && normalizedOldSid !== normalizedNewSid
+      ? doc(db, 'studentIds', normalizedOldSid)
+      : null;
 
   const actionType =
     updates.accountStatus !== target.accountStatus
@@ -1461,22 +1729,75 @@ export async function updateStudentByAdmin(
         : 'STUDENT_ACTIVATED'
       : 'STUDENT_UPDATED';
 
-  const logId = generateDocId('log');
-  batch.set(doc(db, 'activityLogs', logId), {
-    id: logId,
-    actorId: admin.uid,
-    actorName: admin.fullName,
-    actorRole: admin.role,
-    actionType,
-    targetId: target.uid,
-    targetType: 'user',
-    description: `${admin.fullName} updated account for ${target.fullName} (${updates.accountStatus}).`,
-    createdAt: serverTimestamp(),
-  });
-
   try {
-    await batch.commit();
+    await runTransaction(db, async (tx) => {
+      const targetSnap = await tx.get(targetRef);
+      if (!targetSnap.exists()) {
+        throw new Error('Student account no longer exists.');
+      }
+
+      const newSidSnap = newSidRef ? await tx.get(newSidRef) : null;
+      const oldSidSnap = oldSidRef ? await tx.get(oldSidRef) : null;
+
+      if (newSidSnap?.exists() && newSidSnap.data().uid !== target.uid) {
+        throw new Error(
+          `Student ID "${normalizedNewSid}" is already registered to another student account.`
+        );
+      }
+
+      if (oldSidRef && oldSidSnap?.exists() && oldSidSnap.data().uid === target.uid) {
+        tx.delete(oldSidRef);
+      }
+
+      if (newSidRef) {
+        if (!newSidSnap?.exists()) {
+          tx.set(newSidRef, {
+            studentId: normalizedNewSid,
+            uid: target.uid,
+            department: cleanDept || 'General',
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        } else if (cleanDept && newSidSnap.data().department !== cleanDept) {
+          tx.update(newSidRef, {
+            department: cleanDept,
+            updatedAt: serverTimestamp(),
+          });
+        }
+      }
+
+      tx.update(targetRef, {
+        fullName: cleanName,
+        department: cleanDept,
+        studentId: normalizedNewSid,
+        studentVerificationStatus: nextVerificationStatus,
+        phone: cleanPhone,
+        accountStatus: updates.accountStatus,
+        deletedAt: isDeleting ? serverTimestamp() : null,
+        deletedBy: isDeleting ? admin.uid : '',
+        updatedAt: serverTimestamp(),
+      });
+
+      const logId = generateDocId('log');
+      tx.set(doc(db, 'activityLogs', logId), {
+        id: logId,
+        actorId: admin.uid,
+        actorName: admin.fullName,
+        actorRole: admin.role,
+        actionType,
+        targetId: target.uid,
+        targetType: 'user',
+        description: `${admin.fullName} updated account for ${cleanName} (${normalizedNewSid || 'No ID'}, ${updates.accountStatus}, ${nextVerificationStatus}).`,
+        createdAt: serverTimestamp(),
+      });
+    });
   } catch (err) {
+    if (
+      err instanceof Error &&
+      (err.message.includes('already registered') || err.message.includes('no longer exists'))
+    ) {
+      throw err;
+    }
     handleFirestoreError(err, OperationType.UPDATE, `users/${target.uid}`);
   }
 }

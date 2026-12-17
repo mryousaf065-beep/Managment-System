@@ -15,8 +15,13 @@ import {
 } from 'firebase/auth';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { auth, db, googleProvider, handleFirestoreError, OperationType } from '../lib/firebase';
-import { ensureUserProfile, seedInitialUniversityData } from '../services/firestoreService';
-import type { UserProfile } from '../types';
+import {
+  completeStudentRegistrationProfile,
+  ensureUserProfile,
+  seedInitialUniversityData,
+} from '../services/firestoreService';
+import { validateStudentIdForDepartment } from '../lib/studentIdConfig';
+import type { Department, StudentVerificationStatus, UserProfile } from '../types';
 
 interface AuthContextValue {
   firebaseUser: FirebaseUser | null;
@@ -25,7 +30,20 @@ interface AuthContextValue {
   profileSyncError: string | null;
   signInWithGoogle: () => Promise<void>;
   loginWithEmail: (email: string, password: string) => Promise<void>;
-  signupWithEmail: (fullName: string, email: string, password: string) => Promise<void>;
+  signupWithEmail: (
+    fullName: string,
+    email: string,
+    password: string,
+    studentId: string,
+    department: string,
+    departments?: Department[]
+  ) => Promise<void>;
+  completeStudentProfile: (input: {
+    fullName: string;
+    studentId: string;
+    department: string;
+    departments?: Department[];
+  }) => Promise<void>;
   requestPasswordReset: (email: string) => Promise<void>;
   resendVerificationEmail: () => Promise<void>;
   checkVerificationStatus: () => Promise<boolean>;
@@ -42,48 +60,67 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [authReady, setAuthReady] = useState(false);
   const [profileSyncError, setProfileSyncError] = useState<string | null>(null);
 
-  // Deduplicate concurrent profile initialization calls and preserve signup fullName across onAuthStateChanged
-  const pendingSignupNameRef = useRef<{ email: string; fullName: string } | null>(null);
+  // Deduplicate concurrent profile initialization calls and preserve signup student details across onAuthStateChanged
+  const pendingSignupRef = useRef<{
+    email: string;
+    fullName: string;
+    studentId: string;
+    department: string;
+    departments?: Department[];
+  } | null>(null);
   const inFlightSyncRef = useRef<Map<string, Promise<UserProfile>>>(new Map());
 
-  const syncUserAccount = useCallback(async (user: FirebaseUser, overrideName?: string) => {
-    const existingPromise = inFlightSyncRef.current.get(user.uid);
-    if (existingPromise) {
-      return existingPromise;
-    }
-
-    const effectiveName =
-      overrideName?.trim() ||
-      (pendingSignupNameRef.current &&
-      user.email &&
-      pendingSignupNameRef.current.email === user.email.toLowerCase()
-        ? pendingSignupNameRef.current.fullName
-        : undefined);
-
-    const run = (async () => {
-      setProfileSyncError(null);
-      const ensured = await ensureUserProfile(user, effectiveName);
-      setProfile(ensured);
-      if (ensured.role === 'admin' || ensured.role === 'super_admin') {
-        await seedInitialUniversityData(ensured.uid);
+  const syncUserAccount = useCallback(
+    async (
+      user: FirebaseUser,
+      override?: {
+        fullName?: string;
+        studentId?: string;
+        department?: string;
+        departments?: Department[];
       }
-      if (
-        pendingSignupNameRef.current &&
+    ) => {
+      const existingPromise = inFlightSyncRef.current.get(user.uid);
+      if (existingPromise) {
+        return existingPromise;
+      }
+
+      const matchedPending =
+        pendingSignupRef.current &&
         user.email &&
-        pendingSignupNameRef.current.email === user.email.toLowerCase()
-      ) {
-        pendingSignupNameRef.current = null;
-      }
-      return ensured;
-    })();
+        pendingSignupRef.current.email === user.email.toLowerCase()
+          ? pendingSignupRef.current
+          : null;
 
-    inFlightSyncRef.current.set(user.uid, run);
-    try {
-      return await run;
-    } finally {
-      inFlightSyncRef.current.delete(user.uid);
-    }
-  }, []);
+      const effectiveDetails = {
+        fullName: override?.fullName?.trim() || matchedPending?.fullName,
+        studentId: override?.studentId?.trim() || matchedPending?.studentId,
+        department: override?.department?.trim() || matchedPending?.department,
+        departments: override?.departments || matchedPending?.departments,
+      };
+
+      const run = (async () => {
+        setProfileSyncError(null);
+        const ensured = await ensureUserProfile(user, effectiveDetails);
+        setProfile(ensured);
+        if (ensured.role === 'admin' || ensured.role === 'super_admin') {
+          await seedInitialUniversityData(ensured.uid);
+        }
+        if (matchedPending) {
+          pendingSignupRef.current = null;
+        }
+        return ensured;
+      })();
+
+      inFlightSyncRef.current.set(user.uid, run);
+      try {
+        return await run;
+      } finally {
+        inFlightSyncRef.current.delete(user.uid);
+      }
+    },
+    []
+  );
 
   useEffect(() => {
     const unsubAuth = onAuthStateChanged(auth, async (user) => {
@@ -132,14 +169,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       (snap) => {
         if (snap.exists()) {
           const d = snap.data();
+          const role = d.role || 'student';
           setProfile({
             uid: String(d.uid || activeUid),
             fullName: String(d.fullName || ''),
             email: String(d.email || ''),
-            photoURL: String(d.photoURL || ''),
-            role: d.role || 'student',
+            role,
             department: String(d.department || ''),
             studentId: String(d.studentId || ''),
+            studentVerificationStatus:
+              (d.studentVerificationStatus as StudentVerificationStatus) ||
+              (role === 'student' ? 'unverified' : undefined),
             phone: String(d.phone || ''),
             accountStatus: d.accountStatus || 'active',
             createdAt: d.createdAt?.toDate ? d.createdAt.toDate() : null,
@@ -174,20 +214,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const signupWithEmail = async (fullName: string, email: string, password: string) => {
+  const signupWithEmail = async (
+    fullName: string,
+    email: string,
+    password: string,
+    studentId: string,
+    department: string,
+    departments: Department[] = []
+  ) => {
     setProfileSyncError(null);
     const cleanName = fullName.trim();
     const cleanEmail = email.trim();
-    pendingSignupNameRef.current = {
+    const cleanDept = department.trim();
+
+    const sidValidation = validateStudentIdForDepartment(studentId, cleanDept, departments);
+    if (!sidValidation.valid) {
+      throw new Error(sidValidation.error || 'Please enter a valid Student ID.');
+    }
+
+    pendingSignupRef.current = {
       email: cleanEmail.toLowerCase(),
       fullName: cleanName,
+      studentId: sidValidation.normalizedId,
+      department: cleanDept,
+      departments,
     };
 
     let cred;
     try {
       cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
     } catch (authErr) {
-      pendingSignupNameRef.current = null;
+      pendingSignupRef.current = null;
       throw authErr;
     }
 
@@ -197,22 +254,64 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       console.warn('Could not update Firebase Auth displayName:', profileErr);
     }
 
-    // Create Firestore student profile immediately with role: 'student', accountStatus: 'active'
+    // Create Firestore student profile & atomic Student ID reservation
     try {
-      await syncUserAccount(cred.user, cleanName);
+      await syncUserAccount(cred.user, {
+        fullName: cleanName,
+        studentId: sidValidation.normalizedId,
+        department: cleanDept,
+        departments,
+      });
     } catch (err) {
-      const message =
+      pendingSignupRef.current = null;
+      const errMsg =
         err instanceof Error
           ? err.message
-          : 'Your account was created, but saving your student profile failed. Click Retry Profile Setup below.';
-      setProfileSyncError(message);
-      throw err;
+          : 'Saving your student profile failed.';
+
+      // Roll back newly created Firebase Auth user if Student ID uniqueness rejected the signup
+      try {
+        await cred.user.delete();
+        setFirebaseUser(null);
+        setProfile(null);
+        setProfileSyncError(null);
+      } catch {
+        setProfileSyncError(errMsg);
+      }
+      throw new Error(errMsg);
     }
 
     // Send verification email in background so the student can verify at their convenience
     sendEmailVerification(cred.user).catch((verifyErr) => {
       console.warn('Non-blocking email verification dispatch failed:', verifyErr);
     });
+  };
+
+  const completeStudentProfile = async (input: {
+    fullName: string;
+    studentId: string;
+    department: string;
+    departments?: Department[];
+  }) => {
+    if (!auth.currentUser) {
+      throw new Error('Your session expired. Please sign in again.');
+    }
+    setProfileSyncError(null);
+    const updated = await completeStudentRegistrationProfile(
+      auth.currentUser.uid,
+      {
+        fullName: input.fullName,
+        studentId: input.studentId,
+        department: input.department,
+      },
+      input.departments || []
+    );
+    try {
+      await updateProfile(auth.currentUser, { displayName: updated.fullName });
+    } catch {
+      // Non-blocking displayName sync
+    }
+    setProfile(updated);
   };
 
   const requestPasswordReset = async (email: string) => {
@@ -254,7 +353,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = async () => {
-    pendingSignupNameRef.current = null;
+    pendingSignupRef.current = null;
     await signOut(auth);
     setProfile(null);
     setProfileSyncError(null);
@@ -270,6 +369,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         signInWithGoogle,
         loginWithEmail,
         signupWithEmail,
+        completeStudentProfile,
         requestPasswordReset,
         resendVerificationEmail,
         checkVerificationStatus,

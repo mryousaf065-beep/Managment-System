@@ -5,11 +5,13 @@ import {
   Search,
   UserCog,
   Clock,
+  Eye,
   CheckCircle2,
   XCircle,
   Loader2,
   FileText,
   ArrowRight,
+  Building2,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -23,6 +25,7 @@ import {
 } from 'recharts';
 import { useAuth } from '../../context/AuthContext';
 import { AvatarInitials, StatusIndicator, PriorityIndicator } from '../../components/common/StatusBadge';
+import { Tilt3DCard, AnimatedCounter } from '../../components/common/AcademicMotion';
 import type { Complaint, ComplaintUpdate, NotificationItem } from '../../types';
 
 export function StudentDashboard({
@@ -42,47 +45,50 @@ export function StudentDashboard({
   if (!profile) return null;
 
   const total = complaints.length;
-  const pending = complaints.filter((c) => c.status === 'pending' || c.status === 'under_review').length;
+  const pending = complaints.filter((c) => c.status === 'pending').length;
+  const underReview = complaints.filter((c) => c.status === 'under_review').length;
   const inProgress = complaints.filter((c) => c.status === 'in_progress').length;
   const resolved = complaints.filter((c) => c.status === 'resolved').length;
   const rejected = complaints.filter((c) => c.status === 'rejected').length;
 
   const chartData = [
-    { name: 'Pending', count: complaints.filter((c) => c.status === 'pending').length, color: '#D97706' },
-    { name: 'Review', count: complaints.filter((c) => c.status === 'under_review').length, color: '#2563EB' },
-    { name: 'In Progress', count: inProgress, color: '#4F46E5' },
-    { name: 'Resolved', count: resolved, color: '#16A34A' },
+    { name: 'Pending', count: pending, color: '#D97706' },
+    { name: 'Under Review', count: underReview, color: '#D6B66B' },
+    { name: 'In Progress', count: inProgress, color: '#1F6A56' },
+    { name: 'Resolved', count: resolved, color: '#1E7A56' },
     { name: 'Rejected', count: rejected, color: '#DC2626' },
   ];
 
   const stats = [
-    { label: 'Total Complaints', value: total, Icon: FileText, cls: 'text-slate-900 dark:text-white' },
-    { label: 'Pending / Review', value: pending, Icon: Clock, cls: 'text-amber-700 dark:text-amber-400' },
-    { label: 'In Progress', value: inProgress, Icon: Loader2, cls: 'text-indigo-700 dark:text-indigo-400' },
-    { label: 'Resolved', value: resolved, Icon: CheckCircle2, cls: 'text-emerald-700 dark:text-emerald-400' },
-    { label: 'Rejected', value: rejected, Icon: XCircle, cls: 'text-red-700 dark:text-red-400' },
+    { label: 'Total Complaints', value: total, Icon: FileText, cls: 'text-[#123D32] dark:text-[#F5F1E7]' },
+    { label: 'Pending', value: pending, Icon: Clock, cls: 'text-amber-600 dark:text-amber-400' },
+    { label: 'Under Review', value: underReview, Icon: Eye, cls: 'text-[#9A792F] dark:text-[#D6B66B]' },
+    { label: 'In Progress', value: inProgress, Icon: Loader2, cls: 'text-[#1F6A56] dark:text-teal-300' },
+    { label: 'Resolved', value: resolved, Icon: CheckCircle2, cls: 'text-[#1E7A56] dark:text-emerald-400' },
+    { label: 'Rejected', value: rejected, Icon: XCircle, cls: 'text-red-600 dark:text-red-400' },
   ];
 
   return (
     <div className="space-y-6">
-      {/* Welcome Banner */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-4 min-w-0">
-          <AvatarInitials
-            name={profile.fullName}
-            photoURL={profile.photoURL}
-            photoStorageProvider={profile.photoStorageProvider}
-            photoStoragePath={profile.photoStoragePath}
-            size="lg"
-          />
+      {/* Emerald Welcome Banner */}
+      <div className="emerald-panel rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 text-[#F5F1E7] relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 -right-12 w-56 h-56 rounded-full bg-[#D6B66B]/14 blur-2xl"
+        />
+        <div className="relative flex items-center gap-4 min-w-0">
+          <AvatarInitials name={profile.fullName} size="lg" />
           <div className="min-w-0">
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white truncate">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D6B66B]">
+              Student Governance Workspace
+            </p>
+            <h1 className="text-xl sm:text-2xl font-bold font-display text-[#F5F1E7] truncate mt-0.5">
               Welcome back, {profile.fullName}
             </h1>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#C7D3C6] mt-1">
               <span>{profile.department || 'Department not set'}</span>
               <span>·</span>
-              <span className="font-mono">{profile.studentId || 'Student ID not set'}</span>
+              <span className="font-mono text-[#D6B66B]">{profile.studentId || 'Student ID not set'}</span>
               <span>·</span>
               <span>{profile.email}</span>
             </div>
@@ -92,34 +98,35 @@ export function StudentDashboard({
         <button
           type="button"
           onClick={() => onNavigate('submit')}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#0F294A] dark:bg-blue-600 text-white text-sm font-semibold hover:bg-[#173A66] dark:hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0"
+          className="relative inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#D6B66B] text-[#18251F] text-sm font-semibold hover:bg-[#E2C682] transition-colors whitespace-nowrap shrink-0 shadow-sm"
         >
           <FilePlus2 className="w-4 h-4" />
           Submit New Complaint
         </button>
       </div>
 
-      {/* 5 Statistics Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+      {/* 6 Statistics Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4">
         {stats.map((s) => {
           const Icon = s.Icon;
           return (
-            <div
-              key={s.label}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2"
-            >
-              <div className="flex items-center justify-between gap-2 text-slate-500 dark:text-slate-400">
-                <span className="text-xs font-medium truncate">{s.label}</span>
-                <Icon className="w-4 h-4 shrink-0" />
+            <Tilt3DCard key={s.label} maxTilt={4}>
+              <div className="royal-glass rounded-2xl p-4 space-y-2.5 h-full">
+                <div className="flex items-center justify-between gap-2 text-[#55665D] dark:text-[#A9B7A8]">
+                  <span className="text-xs font-medium truncate">{s.label}</span>
+                  <Icon className="w-4 h-4 shrink-0 text-[#9A792F] dark:text-[#D6B66B]" />
+                </div>
+                <p className={`text-2xl sm:text-3xl font-bold font-display tabular-nums ${s.cls}`}>
+                  <AnimatedCounter value={s.value} />
+                </p>
               </div>
-              <p className={`text-2xl font-bold tabular-nums ${s.cls}`}>{s.value}</p>
-            </div>
+            </Tilt3DCard>
           );
         })}
       </div>
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         {[
           {
             label: 'Submit New Complaint',
@@ -152,31 +159,33 @@ export function StudentDashboard({
               key={action.label}
               type="button"
               onClick={action.onClick}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-left hover:border-[#0F294A] dark:hover:border-blue-500 transition-colors flex items-center justify-between gap-3"
+              className="royal-glass rounded-2xl p-4 text-left hover:-translate-y-0.5 hover:border-[#D6B66B]/55 transition-all flex items-center justify-between gap-3 group"
             >
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
+                <p className="text-sm font-bold font-display text-[#18251F] dark:text-[#F5F1E7] truncate">
                   {action.label}
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                <p className="text-xs text-[#55665D] dark:text-[#A9B7A8] mt-0.5 truncate">
                   {action.sub}
                 </p>
               </div>
-              <Icon className="w-5 h-5 text-[#0F294A] dark:text-blue-400 shrink-0" />
+              <div className="w-9 h-9 rounded-xl bg-[#123D32]/10 dark:bg-[#D6B66B]/15 text-[#123D32] dark:text-[#D6B66B] flex items-center justify-center shrink-0 group-hover:bg-[#123D32] group-hover:text-[#F5F1E7] dark:group-hover:bg-[#D6B66B] dark:group-hover:text-[#18251F] transition-colors">
+                <Icon className="w-4 h-4" />
+              </div>
             </button>
           );
         })}
       </div>
 
-      {/* Chart + Notifications Grid */}
+      {/* Chart + Department Info / Notifications */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+        <div className="lg:col-span-7 royal-glass rounded-2xl p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h2 className="text-base font-bold font-display text-[#123D32] dark:text-[#F5F1E7]">
                 Complaint Status Overview
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[#55665D] dark:text-[#A9B7A8]">
                 Live breakdown across all submitted grievances
               </p>
             </div>
@@ -185,17 +194,19 @@ export function StudentDashboard({
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" strokeOpacity={0.2} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#9A792F" strokeOpacity={0.18} />
                 <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#64748b' }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#64748b' }} />
                 <Tooltip
                   contentStyle={{
-                    borderRadius: '8px',
-                    border: '1px solid #e2e8f0',
+                    borderRadius: '12px',
+                    border: '1px solid rgba(214, 182, 107, 0.35)',
+                    backgroundColor: '#121D18',
+                    color: '#F5F1E7',
                     fontSize: '12px',
                   }}
                 />
-                <Bar dataKey="count" radius={[6, 6, 0, 0]}>
+                <Bar dataKey="count" radius={[8, 8, 0, 0]}>
                   {chartData.map((entry) => (
                     <Cell key={entry.name} fill={entry.color} />
                   ))}
@@ -205,43 +216,77 @@ export function StudentDashboard({
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between space-y-4">
-          <div className="space-y-3">
+        <div className="lg:col-span-5 space-y-6">
+          {/* Department & Portal Info Card */}
+          <div className="royal-glass rounded-2xl p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Building2 className="w-4 h-4 text-[#9A792F] dark:text-[#D6B66B]" />
+                <h2 className="text-sm font-bold font-display text-[#123D32] dark:text-[#F5F1E7]">
+                  Department & Portal Profile
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('profile')}
+                className="text-xs font-semibold text-[#123D32] dark:text-[#D6B66B] hover:underline"
+              >
+                Update
+              </button>
+            </div>
+            <dl className="grid grid-cols-2 gap-3 text-xs">
+              <div className="royal-glass-subtle rounded-xl p-3">
+                <dt className="text-[#55665D] dark:text-[#A9B7A8]">Department</dt>
+                <dd className="font-semibold text-[#18251F] dark:text-[#F5F1E7] mt-0.5 truncate">
+                  {profile.department || 'Not specified'}
+                </dd>
+              </div>
+              <div className="royal-glass-subtle rounded-xl p-3">
+                <dt className="text-[#55665D] dark:text-[#A9B7A8]">Registration ID</dt>
+                <dd className="font-mono font-semibold text-[#123D32] dark:text-[#D6B66B] mt-0.5 truncate">
+                  {profile.studentId || 'Not specified'}
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          {/* Recent Notifications */}
+          <div className="royal-glass rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h2 className="text-base font-bold font-display text-[#123D32] dark:text-[#F5F1E7]">
                 Recent Notifications
               </h2>
               <button
                 type="button"
                 onClick={() => onNavigate('notifications')}
-                className="text-xs font-medium text-[#0F294A] dark:text-blue-400 hover:underline"
+                className="text-xs font-semibold text-[#123D32] dark:text-[#D6B66B] hover:underline"
               >
                 View all
               </button>
             </div>
 
             {notifications.length === 0 ? (
-              <p className="text-sm text-slate-500 dark:text-slate-400 py-8 text-center">
+              <p className="text-sm text-[#55665D] dark:text-[#A9B7A8] py-5 text-center">
                 No recent notifications.
               </p>
             ) : (
-              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              <div className="divide-y divide-[#123D32]/10 dark:divide-[#D6B66B]/12">
                 {notifications.slice(0, 4).map((n) => (
                   <button
                     key={n.id}
                     type="button"
                     onClick={() => n.relatedComplaintId && onOpenComplaint(n.relatedComplaintId)}
-                    className="w-full text-left py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-md px-2 -mx-2 transition-colors"
+                    className="w-full text-left py-2.5 hover:bg-[#123D32]/5 dark:hover:bg-[#1E2E27]/60 rounded-lg px-2 -mx-2 transition-colors"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
+                      <p className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7] truncate">
                         {n.title}
                       </p>
-                      <span className="text-[11px] text-slate-400 tabular-nums shrink-0">
+                      <span className="text-[11px] text-[#55665D] dark:text-[#A9B7A8] tabular-nums shrink-0">
                         {n.createdAt ? n.createdAt.toLocaleDateString() : ''}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 line-clamp-1">
+                    <p className="text-xs text-[#4C5E55] dark:text-[#A9B7A8] mt-0.5 line-clamp-1">
                       {n.message}
                     </p>
                   </button>
@@ -254,15 +299,15 @@ export function StudentDashboard({
 
       {/* Recent Complaints + Activity Timeline */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+        <div className="lg:col-span-7 royal-glass rounded-2xl p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-base font-bold font-display text-[#123D32] dark:text-[#F5F1E7]">
               Recent Complaints
             </h2>
             <button
               type="button"
               onClick={() => onNavigate('complaints')}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#0F294A] dark:text-blue-400 hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#123D32] dark:text-[#D6B66B] hover:underline"
             >
               <span>All Complaints</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -271,32 +316,34 @@ export function StudentDashboard({
 
           {complaints.length === 0 ? (
             <div className="py-10 text-center space-y-3">
-              <p className="text-sm text-slate-500 dark:text-slate-400">
+              <p className="text-sm text-[#55665D] dark:text-[#A9B7A8]">
                 You have not submitted any complaints yet.
               </p>
               <button
                 type="button"
                 onClick={() => onNavigate('submit')}
-                className="px-4 py-2 rounded-lg bg-[#0F294A] dark:bg-blue-600 text-white text-xs font-medium"
+                className="px-4 py-2 rounded-xl bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] text-xs font-semibold"
               >
                 Submit Your First Complaint
               </button>
             </div>
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="divide-y divide-[#123D32]/10 dark:divide-[#D6B66B]/12">
               {complaints.slice(0, 5).map((c) => (
                 <button
                   key={c.complaintId}
                   type="button"
                   onClick={() => onOpenComplaint(c.complaintId)}
-                  className="w-full text-left py-3 px-2 -mx-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                  className="w-full text-left py-3 px-2 -mx-2 rounded-xl hover:bg-[#123D32]/5 dark:hover:bg-[#1E2E27]/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                    <p className="text-sm font-semibold text-[#18251F] dark:text-[#F5F1E7] truncate">
                       {c.title}
                     </p>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      <span className="font-mono">{c.trackingId}</span>
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#55665D] dark:text-[#A9B7A8] mt-0.5">
+                      <span className="font-mono text-[#123D32] dark:text-[#D6B66B] font-semibold">
+                        {c.trackingId}
+                      </span>
                       <span>·</span>
                       <span>{c.departmentName}</span>
                       <span>·</span>
@@ -310,18 +357,18 @@ export function StudentDashboard({
           )}
         </div>
 
-        <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+        <div className="lg:col-span-5 royal-glass rounded-2xl p-5 sm:p-6 space-y-4">
           <div>
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-base font-bold font-display text-[#123D32] dark:text-[#F5F1E7]">
               Complaint Activity Timeline
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#55665D] dark:text-[#A9B7A8]">
               Latest public status updates across your tickets
             </p>
           </div>
 
           {recentUpdates.length === 0 ? (
-            <p className="text-sm text-slate-500 dark:text-slate-400 py-8 text-center">
+            <p className="text-sm text-[#55665D] dark:text-[#A9B7A8] py-8 text-center">
               Status changes and remarks will appear here chronologically.
             </p>
           ) : (
@@ -331,18 +378,18 @@ export function StudentDashboard({
                   key={u.id}
                   type="button"
                   onClick={() => onOpenComplaint(u.complaintId)}
-                  className="w-full text-left rounded-lg border border-slate-200 dark:border-slate-800 p-3 hover:border-slate-300 dark:hover:border-slate-700 transition-colors space-y-1"
+                  className="w-full text-left royal-glass-subtle rounded-xl p-3 hover:border-[#D6B66B]/45 transition-colors space-y-1"
                 >
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-mono font-semibold text-[#0F294A] dark:text-blue-400">
+                    <span className="font-mono font-semibold text-[#123D32] dark:text-[#D6B66B]">
                       {u.trackingId}
                     </span>
                     <StatusIndicator status={u.newStatus} />
                   </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">
+                  <p className="text-xs text-[#4C5E55] dark:text-[#C5D1C5] line-clamp-2">
                     {u.remarks}
                   </p>
-                  <p className="text-[11px] text-slate-400 tabular-nums">
+                  <p className="text-[11px] text-[#55665D] dark:text-[#A9B7A8] tabular-nums">
                     {u.updatedByName} · {u.createdAt ? u.createdAt.toLocaleString() : ''}
                   </p>
                 </button>

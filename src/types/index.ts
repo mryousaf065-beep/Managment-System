@@ -1,5 +1,6 @@
 export type UserRole = 'student' | 'admin' | 'super_admin';
 export type AccountStatus = 'active' | 'suspended' | 'deleted';
+export type StudentVerificationStatus = 'unverified' | 'pending_review' | 'verified' | 'rejected';
 
 export type ComplaintStatus =
   | 'pending'
@@ -26,13 +27,10 @@ export interface UserProfile {
   uid: string;
   fullName: string;
   email: string;
-  photoURL: string;
-  photoStorageProvider?: 'supabase' | 'firebase' | 'google' | '';
-  photoStoragePath?: string;
-  photoUpdatedAt?: Date | null;
   role: UserRole;
   department: string;
   studentId: string;
+  studentVerificationStatus?: StudentVerificationStatus;
   phone: string;
   accountStatus: AccountStatus;
   createdAt: Date | null;
@@ -91,6 +89,8 @@ export interface Complaint {
   studentId: string;
   studentName: string;
   studentEmail: string;
+  studentRegistrationId?: string;
+  studentDepartment?: string;
   title: string;
   description: string;
   categoryId: string;

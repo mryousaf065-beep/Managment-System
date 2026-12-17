@@ -50,7 +50,6 @@ export const SUPABASE_URL = readEnvVar('VITE_SUPABASE_URL').replace(/\/+$/, '');
 export const SUPABASE_PUBLISHABLE_KEY = readEnvVar('VITE_SUPABASE_PUBLISHABLE_KEY');
 
 export const SUPABASE_BUCKETS = {
-  profilePictures: 'profile-pictures',
   complaintAttachments: 'complaint-attachments',
 } as const;
 

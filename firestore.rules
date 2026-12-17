@@ -66,7 +66,8 @@ service cloud.firestore {
         data.keys().hasOnly([
           'uid', 'fullName', 'email', 'photoURL',
           'photoStorageProvider', 'photoStoragePath', 'photoUpdatedAt',
-          'role', 'department', 'studentId', 'phone', 'accountStatus',
+          'role', 'department', 'studentId', 'studentVerificationStatus',
+          'phone', 'accountStatus',
           'createdAt', 'updatedAt', 'deletedAt', 'deletedBy'
         ]) &&
         isValidId(data.uid) &&
@@ -79,12 +80,28 @@ service cloud.firestore {
         data.role in ['student', 'admin', 'super_admin'] &&
         data.department is string && data.department.size() <= 120 &&
         data.studentId is string && data.studentId.size() <= 60 &&
+        (!('studentVerificationStatus' in data) || (data.studentVerificationStatus is string && data.studentVerificationStatus in ['unverified', 'pending_review', 'verified', 'rejected'])) &&
         data.phone is string && data.phone.size() <= 30 &&
         data.accountStatus in ['active', 'suspended', 'deleted'] &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp &&
         (data.deletedAt == null || data.deletedAt is timestamp) &&
         data.deletedBy is string && data.deletedBy.size() <= 128;
+    }
+
+    function isValidStudentIdIndex(data) {
+      return data.keys().hasAll(['studentId', 'uid', 'department', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['studentId', 'uid', 'department', 'createdAt', 'updatedAt']) &&
+        data.studentId is string &&
+        data.studentId.size() >= 5 &&
+        data.studentId.size() <= 30 &&
+        data.studentId.matches('^[A-Z0-9\\-]+$') &&
+        isValidId(data.uid) &&
+        data.department is string &&
+        data.department.size() >= 2 &&
+        data.department.size() <= 120 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
     }
 
     function isValidAdminRegistry(data) {
@@ -132,6 +149,7 @@ service cloud.firestore {
         ]) &&
         item.name is string && item.name.size() <= 200 &&
         item.url is string && item.url.size() <= 2000 &&
+        (item.url == '' || item.url.matches('^https://.*')) &&
         item.type is string && item.type.size() <= 100 &&
         item.size is int && item.size >= 0 && item.size <= 10485760 &&
         item.storagePath is string && item.storagePath.size() <= 400 &&
@@ -164,6 +182,7 @@ service cloud.firestore {
         ]) &&
         data.keys().hasOnly([
           'complaintId', 'trackingId', 'studentId', 'studentName', 'studentEmail',
+          'studentRegistrationId', 'studentDepartment',
           'title', 'description', 'categoryId', 'categoryName',
           'departmentId', 'departmentName', 'priority', 'status', 'attachments',
           'assignedAdminId', 'assignedAdminName', 'latestPublicRemark',
@@ -176,6 +195,8 @@ service cloud.firestore {
         isValidId(data.studentId) &&
         data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 120 &&
         data.studentEmail is string && data.studentEmail.size() >= 3 && data.studentEmail.size() <= 200 &&
+        (!('studentRegistrationId' in data) || (data.studentRegistrationId is string && data.studentRegistrationId.size() <= 60)) &&
+        (!('studentDepartment' in data) || (data.studentDepartment is string && data.studentDepartment.size() <= 120)) &&
         data.title is string && data.title.size() >= 5 && data.title.size() <= 200 &&
         data.description is string && data.description.size() >= 20 && data.description.size() <= 5000 &&
         isValidId(data.categoryId) &&
@@ -352,8 +373,18 @@ service cloud.firestore {
         incoming().deletedBy == '' &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
+        (!('studentVerificationStatus' in incoming()) || incoming().studentVerificationStatus == 'unverified') &&
         (
-          incoming().role == 'student' ||
+          (incoming().role == 'student' && (
+            incoming().studentId == '' || (
+              incoming().studentId.size() >= 5 &&
+              incoming().studentId.size() <= 30 &&
+              incoming().studentId.matches('^[A-Z0-9\\-]+$') &&
+              incoming().department.size() >= 2 &&
+              existsAfter(/databases/$(database)/documents/studentIds/$(incoming().studentId)) &&
+              getAfter(/databases/$(database)/documents/studentIds/$(incoming().studentId)).data.uid == request.auth.uid
+            )
+          )) ||
           (isBootstrappedSuperAdmin() && incoming().role == 'super_admin')
         );
 
@@ -364,25 +395,76 @@ service cloud.firestore {
         incoming().email == existing().email &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time && (
-          // Self profile edit (cannot escalate role or status)
+          // Self profile edit / initial Student ID completion (cannot escalate role, status, or verificationStatus)
           (isOwner(userId) &&
            existing().accountStatus == 'active' &&
            incoming().role == existing().role &&
            incoming().accountStatus == existing().accountStatus &&
+           (
+             (!('studentVerificationStatus' in incoming()) && !('studentVerificationStatus' in existing())) ||
+             (('studentVerificationStatus' in incoming()) && ('studentVerificationStatus' in existing()) && incoming().studentVerificationStatus == existing().studentVerificationStatus) ||
+             (!('studentVerificationStatus' in existing()) && incoming().studentVerificationStatus == 'unverified')
+           ) &&
+           (
+             existing().role != 'student' ||
+             existing().studentId == '' ||
+             (incoming().studentId == existing().studentId && incoming().department == existing().department)
+           ) &&
+           (
+             existing().role != 'student' ||
+             incoming().studentId == existing().studentId ||
+             (
+               incoming().studentId != '' &&
+               incoming().studentId.size() >= 5 &&
+               incoming().studentId.size() <= 30 &&
+               incoming().studentId.matches('^[A-Z0-9\\-]+$') &&
+               incoming().department.size() >= 2 &&
+               existsAfter(/databases/$(database)/documents/studentIds/$(incoming().studentId)) &&
+               getAfter(/databases/$(database)/documents/studentIds/$(incoming().studentId)).data.uid == request.auth.uid
+             )
+           ) &&
            incoming().diff(existing()).affectedKeys().hasOnly([
              'fullName', 'photoURL', 'photoStorageProvider', 'photoStoragePath',
-             'photoUpdatedAt', 'department', 'studentId', 'phone', 'updatedAt'
+             'photoUpdatedAt', 'department', 'studentId', 'studentVerificationStatus', 'phone', 'updatedAt'
            ])) ||
-          // Super Admin can manage any user including admin roles (except removing own super_admin)
+          // Super Admin can manage any user including admin roles and verification status (except removing own super_admin)
           (isSuperAdmin() &&
            !(userId == request.auth.uid && existing().role == 'super_admin' && incoming().role != 'super_admin') &&
-           incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'department', 'studentId', 'phone', 'role', 'accountStatus', 'deletedAt', 'deletedBy', 'updatedAt'])) ||
+           (
+             incoming().studentId == existing().studentId ||
+             incoming().studentId == '' ||
+             (
+               incoming().studentId.size() >= 5 &&
+               incoming().studentId.size() <= 30 &&
+               incoming().studentId.matches('^[A-Z0-9\\-]+$') &&
+               existsAfter(/databases/$(database)/documents/studentIds/$(incoming().studentId)) &&
+               getAfter(/databases/$(database)/documents/studentIds/$(incoming().studentId)).data.uid == userId
+             )
+           ) &&
+           incoming().diff(existing()).affectedKeys().hasOnly([
+             'fullName', 'department', 'studentId', 'studentVerificationStatus',
+             'phone', 'role', 'accountStatus', 'deletedAt', 'deletedBy', 'updatedAt'
+           ])) ||
           // Standard Admin can manage students and grant/revoke 'admin' role (cannot touch super_admins or escalate self)
           (isAdmin() &&
            userId != request.auth.uid &&
            existing().role != 'super_admin' &&
            incoming().role in ['student', 'admin'] &&
-           incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'department', 'studentId', 'phone', 'role', 'accountStatus', 'deletedAt', 'deletedBy', 'updatedAt']))
+           (
+             incoming().studentId == existing().studentId ||
+             incoming().studentId == '' ||
+             (
+               incoming().studentId.size() >= 5 &&
+               incoming().studentId.size() <= 30 &&
+               incoming().studentId.matches('^[A-Z0-9\\-]+$') &&
+               existsAfter(/databases/$(database)/documents/studentIds/$(incoming().studentId)) &&
+               getAfter(/databases/$(database)/documents/studentIds/$(incoming().studentId)).data.uid == userId
+             )
+           ) &&
+           incoming().diff(existing()).affectedKeys().hasOnly([
+             'fullName', 'department', 'studentId', 'studentVerificationStatus',
+             'phone', 'role', 'accountStatus', 'deletedAt', 'deletedBy', 'updatedAt'
+           ]))
         );
 
       allow delete: if isSuperAdmin() && isValidId(userId) && userId != request.auth.uid;
@@ -681,6 +763,30 @@ service cloud.firestore {
         incoming().updatedAt == request.time &&
         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminReplyNote', 'handledBy', 'handledByName', 'updatedAt']);
       allow delete: if isAdmin() && isValidId(messageId);
+    }
+
+    // 13. Student ID Uniqueness Index (atomic duplicate prevention; no PII)
+    match /studentIds/{studentId} {
+      allow get: if isSignedIn() && isValidId(studentId);
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+        isValidId(studentId) &&
+        !exists(/databases/$(database)/documents/studentIds/$(studentId)) &&
+        isValidStudentIdIndex(incoming()) &&
+        incoming().studentId == studentId &&
+        (incoming().uid == request.auth.uid || isAdmin()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(studentId) &&
+        isValidStudentIdIndex(incoming()) &&
+        incoming().studentId == existing().studentId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidId(studentId);
     }
   }
 }

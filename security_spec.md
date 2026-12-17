@@ -1,10 +1,10 @@
 # KUST University Complaint Management System — Security Specification
 
 ## 1. Data Invariants
-1. **Identity Integrity**: No user may create a document impersonating another `uid` (`studentId == request.auth.uid`, `actorId == request.auth.uid`, `uid == request.auth.uid`).
-2. **Role Escalation Prevention**: Newly registered users must receive `role == 'student'` and `accountStatus == 'active'`. Only verified Admins may grant `'admin'`, and only verified Super Admins may grant/revoke `'super_admin'`. Users may never escalate their own role.
-3. **Email Verification Gate**: All authenticated writes require `request.auth.token.email_verified == true`.
-4. **PII Isolation**: `/users/{userId}` documents contain `email` and `phone` and may only be read by the document owner or an authorized Admin/Super Admin.
+1. **Identity Integrity**: No user may create a document impersonating another `uid` (`studentId == request.auth.uid`, `actorId == request.auth.uid`, `uid == request.auth.uid`). Every registered `studentId` (registration number) must reserve a unique `/studentIds/{studentId}` record inside an atomic transaction, and students cannot overwrite an already-assigned `studentId` or modify their `studentVerificationStatus`.
+2. **Role Escalation Prevention**: Newly registered users must receive `role == 'student'`, `accountStatus == 'active'`, and `studentVerificationStatus == 'unverified'`. Only verified Admins may grant `'admin'`, and only verified Super Admins may grant/revoke `'super_admin'`. Users may never escalate their own role.
+3. **Email Verification Gate**: All administrative bootstrap writes require `request.auth.token.email_verified == true`.
+4. **PII Isolation**: `/users/{userId}` documents contain `email` and `phone` and may only be read by the document owner or an authorized Admin/Super Admin. `/studentIds/{studentId}` stores only `{ studentId, uid, department, createdAt, updatedAt }` with no email/phone/name PII and allows only authenticated `get` lookups and Admin `list` queries.
 5. **Internal Remarks Isolation**: `/complaintUpdates/{updateId}` documents with `visibility == 'internal'` are strictly inaccessible to students.
 6. **Student Complaint Isolation**: Students may only `get` or `list` complaints where `studentId == request.auth.uid && isDeleted == false`. Soft-deleted complaints in the Recycle Bin are only visible to Admins.
 7. **Complaint Lifecycle & Terminal Locking**: Students can only submit complaints with `status == 'pending'` and `isDeleted == false`, and can only edit `title`, `description`, or `attachments` while `status == 'pending'`.

@@ -93,10 +93,10 @@ export function CategoriesPage({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-bold font-display text-[#123D32] dark:text-[#F5F1E7]">
             Complaint Categories
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+          <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8] mt-1">
             Control active grievance categories loaded automatically into student submission forms.
           </p>
         </div>
@@ -104,7 +104,7 @@ export function CategoriesPage({
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0F294A] dark:bg-blue-600 text-white text-xs font-semibold hover:bg-[#173A66] shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] text-xs font-semibold hover:bg-[#0D2E26] dark:hover:bg-[#E2C682] shrink-0"
         >
           <Plus className="w-4 h-4" />
           Add Category
@@ -118,41 +118,43 @@ export function CategoriesPage({
           return (
             <div
               key={cat.id}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between gap-4"
+              className="royal-glass rounded-2xl p-5 flex flex-col justify-between gap-4"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <Tag className="w-4 h-4 text-[#0F294A] dark:text-blue-400 shrink-0" />
-                    <h2 className="text-base font-semibold text-slate-900 dark:text-white truncate">
+                    <Tag className="w-4 h-4 text-[#9A792F] dark:text-[#D6B66B] shrink-0" />
+                    <h2 className="text-base font-bold font-display text-[#18251F] dark:text-[#F5F1E7] truncate">
                       {cat.name}
                     </h2>
                   </div>
                   <span
-                    className={`text-xs font-medium shrink-0 ${
-                      cat.isActive ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400'
+                    className={`text-xs font-semibold shrink-0 ${
+                      cat.isActive ? 'text-emerald-700 dark:text-emerald-400' : 'text-[#55665D] dark:text-[#A9B7A8]'
                     }`}
                   >
                     {cat.isActive ? 'Active' : 'Inactive'}
                   </span>
                 </div>
-                <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2">
+                <p className="text-xs text-[#4C5E55] dark:text-[#A9B7A8] line-clamp-2">
                   {cat.description || 'No description provided.'}
                 </p>
                 {deptName && (
-                  <p className="text-[11px] text-slate-500">Default Routing: {deptName}</p>
+                  <p className="text-[11px] text-[#55665D] dark:text-[#A9B7A8]">
+                    Default Routing: {deptName}
+                  </p>
                 )}
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
-                <span className="font-medium text-slate-600 dark:text-slate-300 tabular-nums">
+              <div className="flex items-center justify-between pt-3 border-t border-[#123D32]/10 dark:border-[#D6B66B]/12 text-xs">
+                <span className="font-medium text-[#4C5E55] dark:text-[#C5D1C5] tabular-nums">
                   {count} complaints
                 </span>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => openEdit(cat)}
-                    className="p-1.5 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+                    className="p-1.5 rounded-lg border border-[#123D32]/20 dark:border-[#D6B66B]/25 hover:bg-white dark:hover:bg-[#1E2E27]"
                     aria-label={`Edit ${cat.name}`}
                   >
                     <Edit3 className="w-3.5 h-3.5" />
@@ -160,7 +162,7 @@ export function CategoriesPage({
                   <button
                     type="button"
                     onClick={() => setDeleteTarget(cat)}
-                    className="p-1.5 rounded-md text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                    className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
                     aria-label={`Delete ${cat.name}`}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -179,23 +181,23 @@ export function CategoriesPage({
       >
         <form onSubmit={handleSave} className="space-y-4">
           <div className="space-y-1">
-            <label className="text-xs font-medium">Category Name</label>
+            <label className="text-xs font-semibold">Category Name</label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Examination Issues"
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+              className="w-full rounded-xl border px-3 py-2 text-sm royal-input"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-medium">Default Department (Optional)</label>
+            <label className="text-xs font-semibold">Default Department (Optional)</label>
             <select
               value={defaultDepartmentId}
               onChange={(e) => setDefaultDepartmentId(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+              className="w-full rounded-xl border px-3 py-2 text-sm royal-input"
             >
               <option value="">None</option>
               {departments.map((d) => (
@@ -207,12 +209,12 @@ export function CategoriesPage({
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-medium">Description</label>
+            <label className="text-xs font-semibold">Description</label>
             <textarea
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+              className="w-full rounded-xl border px-3 py-2 text-sm royal-input"
             />
           </div>
 
@@ -221,7 +223,7 @@ export function CategoriesPage({
               type="checkbox"
               checked={isActive}
               onChange={(e) => setIsActive(e.target.checked)}
-              className="rounded border-slate-300"
+              className="rounded border-[#123D32]/30 accent-[#123D32] dark:accent-[#D6B66B]"
             />
             Active (visible to students)
           </label>
@@ -230,14 +232,14 @@ export function CategoriesPage({
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium"
+              className="px-4 py-2 rounded-xl border border-[#123D32]/20 dark:border-[#D6B66B]/25 text-xs font-medium"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 rounded-lg bg-[#0F294A] dark:bg-blue-600 text-white text-xs font-semibold"
+              className="px-4 py-2 rounded-xl bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] text-xs font-semibold"
             >
               {saving ? 'Saving…' : 'Save Category'}
             </button>

@@ -155,7 +155,7 @@ export function parseSupabaseStorageError(
     fileName: string;
     fileSize?: number;
     fileType?: string;
-    kind?: 'profile' | 'attachment' | 'signed-url' | 'delete';
+    kind?: 'attachment' | 'signed-url' | 'delete';
   }
 ): StorageUploadError {
   if (err instanceof StorageUploadError) {
@@ -163,8 +163,7 @@ export function parseSupabaseStorageError(
   }
 
   const kind = context.kind || 'attachment';
-  const itemLabel =
-    kind === 'profile' ? 'Profile picture' : kind === 'signed-url' ? 'File preview' : 'Attachment';
+  const itemLabel = kind === 'signed-url' ? 'File preview' : 'Attachment';
   const { statusCode, errorName, rawMessage } = extractSupabaseErrorDetails(err);
   const text = `${errorName} ${rawMessage}`.toLowerCase();
   const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
@@ -190,10 +189,7 @@ export function parseSupabaseStorageError(
   ) {
     return new StorageUploadError({
       code: 'storage/canceled',
-      userMessage:
-        kind === 'profile'
-          ? `Profile picture upload "${context.fileName}" was canceled.`
-          : `Upload of "${context.fileName}" was canceled. No incomplete complaint was submitted.`,
+      userMessage: `Upload of "${context.fileName}" was canceled. No incomplete complaint was submitted.`,
       technicalDetail: rawMessage,
       statusCode,
     });
@@ -333,7 +329,7 @@ export async function uploadObjectToSupabase(params: {
   objectKey: string;
   file: File;
   contentType: string;
-  kind: 'profile' | 'attachment';
+  kind: 'attachment';
   signal?: AbortSignal;
   onBytesProgress?: (bytesTransferred: number, totalBytes: number) => void;
 }): Promise<{ bucket: SupabaseBucketName; objectKey: string; canonicalPath: string }> {
@@ -572,12 +568,21 @@ export async function createSignedStorageUrl(
     );
   }
 
+  const safeSignedUrl = sanitizeSafeHttpsUrl(data.signedUrl);
+  if (!safeSignedUrl) {
+    throw new StorageUploadError({
+      code: 'storage/invalid-path',
+      userMessage: 'Supabase returned an unsafe or invalid file URL.',
+      technicalDetail: `Rejected non-HTTPS signedUrl returned by storage backend.`,
+    });
+  }
+
   signedUrlCache.set(cacheKey, {
-    url: data.signedUrl,
+    url: safeSignedUrl,
     expiresAtMs: now + expiresInSeconds * 1000,
   });
 
-  return data.signedUrl;
+  return safeSignedUrl;
 }
 
 export async function deleteStorageObject(
@@ -607,11 +612,20 @@ export async function deleteStorageObject(
   }
 }
 
+export function sanitizeSafeHttpsUrl(rawUrl: string | undefined | null): string {
+  if (!rawUrl || typeof rawUrl !== 'string') return '';
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' ? parsed.toString() : '';
+  } catch {
+    return '';
+  }
+}
+
 export function inferBucketFromStoragePath(storagePath: string): SupabaseBucketName | null {
   const clean = (storagePath || '').trim().replace(/^\/+/, '');
-  if (clean.startsWith(`${SUPABASE_BUCKETS.profilePictures}/`)) {
-    return SUPABASE_BUCKETS.profilePictures;
-  }
   if (clean.startsWith(`${SUPABASE_BUCKETS.complaintAttachments}/`)) {
     return SUPABASE_BUCKETS.complaintAttachments;
   }
@@ -623,37 +637,4 @@ export async function deleteStorageFile(storagePath: string): Promise<void> {
   const bucket = inferBucketFromStoragePath(storagePath);
   if (!bucket) return;
   await deleteStorageObject(bucket, storagePath);
-}
-
-export async function verifyImageUrlLoadable(url: string, timeoutMs = 8000): Promise<boolean> {
-  if (!url || (!url.startsWith('https://') && !url.startsWith('http://'))) return false;
-  if (typeof Image === 'undefined') return true;
-
-  return new Promise<boolean>((resolve) => {
-    const img = new Image();
-    let settled = false;
-    const timer = setTimeout(() => {
-      if (!settled) {
-        settled = true;
-        resolve(false);
-      }
-    }, timeoutMs);
-
-    img.onload = () => {
-      if (!settled) {
-        settled = true;
-        clearTimeout(timer);
-        resolve(true);
-      }
-    };
-    img.onerror = () => {
-      if (!settled) {
-        settled = true;
-        clearTimeout(timer);
-        resolve(false);
-      }
-    };
-    img.referrerPolicy = 'no-referrer';
-    img.src = url;
-  });
 }

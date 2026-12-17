@@ -18,7 +18,6 @@ export const VALIDATION_LIMITS = {
   maxAttachments: 5,
   defaultMaxFileSizeMB: 10,
   hardMaxFileSizeMB: 10,
-  profileImageMaxFileSizeMB: 5,
 } as const;
 
 export const ALLOWED_ATTACHMENT_MIME_TYPES = [
@@ -28,28 +27,12 @@ export const ALLOWED_ATTACHMENT_MIME_TYPES = [
   'application/pdf',
 ] as const;
 
-export const ALLOWED_PROFILE_IMAGE_MIME_TYPES = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-] as const;
-
 const EXTENSION_MIME_MAP: Record<string, (typeof ALLOWED_ATTACHMENT_MIME_TYPES)[number]> = {
   jpg: 'image/jpeg',
   jpeg: 'image/jpeg',
   png: 'image/png',
   webp: 'image/webp',
   pdf: 'application/pdf',
-};
-
-const PROFILE_IMAGE_EXTENSION_MIME_MAP: Record<
-  string,
-  (typeof ALLOWED_PROFILE_IMAGE_MIME_TYPES)[number]
-> = {
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  png: 'image/png',
-  webp: 'image/webp',
 };
 
 export function resolveAttachmentContentType(file: Pick<File, 'name' | 'type'>): string | null {
@@ -69,23 +52,6 @@ export function resolveAttachmentContentType(file: Pick<File, 'name' | 'type'>):
   return EXTENSION_MIME_MAP[ext] || null;
 }
 
-export function resolveProfileImageContentType(file: Pick<File, 'name' | 'type'>): string | null {
-  const rawMime = (file.type || '').toLowerCase().trim();
-  if (rawMime === 'image/jpg') return 'image/jpeg';
-  if (
-    ALLOWED_PROFILE_IMAGE_MIME_TYPES.includes(
-      rawMime as (typeof ALLOWED_PROFILE_IMAGE_MIME_TYPES)[number]
-    )
-  ) {
-    return rawMime;
-  }
-  if (rawMime && rawMime !== 'application/octet-stream') {
-    return null;
-  }
-  const ext = file.name.split('.').pop()?.toLowerCase() || '';
-  return PROFILE_IMAGE_EXTENSION_MIME_MAP[ext] || null;
-}
-
 export function sanitizeText(value: string, maxLength: number): string {
   return value.trim().slice(0, maxLength);
 }
@@ -96,23 +62,6 @@ export function isValidEmail(email: string): boolean {
 
 export function isValidTrackingId(id: string): boolean {
   return /^[A-Z0-9]{2,16}-[0-9]{4}-[0-9]{4,}$/.test(id.trim().toUpperCase());
-}
-
-export function validateProfileImageFile(
-  file: Pick<File, 'name' | 'type' | 'size'>
-): string | null {
-  const resolvedType = resolveProfileImageContentType(file);
-  if (!resolvedType) {
-    return `"${file.name}" has an unsupported image format. Only JPG, JPEG, PNG, and WEBP images are allowed.`;
-  }
-  if (file.size <= 0) {
-    return `"${file.name}" appears to be empty (0 bytes) and cannot be uploaded.`;
-  }
-  const maxBytes = VALIDATION_LIMITS.profileImageMaxFileSizeMB * 1024 * 1024;
-  if (file.size > maxBytes) {
-    return `"${file.name}" (${(file.size / (1024 * 1024)).toFixed(2)} MB) exceeds the ${VALIDATION_LIMITS.profileImageMaxFileSizeMB} MB profile picture limit.`;
-  }
-  return null;
 }
 
 export function validateAttachmentFile(

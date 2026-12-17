@@ -3,26 +3,39 @@ import React from 'react';
 export function KustBrandMark({ className = 'w-9 h-9' }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 40 40"
+      viewBox="0 0 44 44"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden="true"
     >
-      <rect width="40" height="40" rx="10" fill="#0F294A" />
+      <defs>
+        <linearGradient id="kustEmeraldGrad" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#164B3E" />
+          <stop offset="100%" stopColor="#0E2E26" />
+        </linearGradient>
+        <linearGradient id="kustGoldGrad" x1="10" y1="6" x2="34" y2="38" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#E6CA82" />
+          <stop offset="100%" stopColor="#B89242" />
+        </linearGradient>
+      </defs>
+      <rect width="44" height="44" rx="11" fill="url(#kustEmeraldGrad)" />
+      <rect x="0.75" y="0.75" width="42.5" height="42.5" rx="10.25" stroke="url(#kustGoldGrad)" strokeOpacity="0.55" strokeWidth="1.25" />
       <path
-        d="M20 7L31 12.2V20.5C31 26.9 26.2 31.8 20 33.5C13.8 31.8 9 26.9 9 20.5V12.2L20 7Z"
-        stroke="#93C5FD"
-        strokeWidth="1.6"
+        d="M22 7.5L34 13V22.2C34 29.4 28.8 34.9 22 36.8C15.2 34.9 10 29.4 10 22.2V13L22 7.5Z"
+        stroke="url(#kustGoldGrad)"
+        strokeWidth="1.65"
+        fill="#123D32"
+        fillOpacity="0.45"
       />
       <path
-        d="M15.5 15V25M15.5 20L21.5 15M18 18L22.5 25"
-        stroke="#FFFFFF"
-        strokeWidth="2.1"
+        d="M17.2 16.5V27.5M17.2 22L23.6 16.5M20 19.7L24.8 27.5"
+        stroke="#F5F1E7"
+        strokeWidth="2.15"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="25.5" cy="16" r="1.8" fill="#60A5FA" />
+      <circle cx="27.8" cy="17.2" r="2" fill="#D6B66B" />
     </svg>
   );
 }

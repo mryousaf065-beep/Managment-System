@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Save, Megaphone, Send } from 'lucide-react';
+import { Save, Megaphone, Send, Settings } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import {
@@ -105,95 +105,100 @@ export function SystemSettingsPage({
   return (
     <div className="max-w-4xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#18251F] dark:text-[#F5F1E7]">
           System Settings & Announcements
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+        <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8] mt-1">
           Configure portal policies, attachment constraints, and send university-wide student announcements.
         </p>
       </div>
 
       <form
         onSubmit={handleSaveSettings}
-        className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5"
+        className="royal-glass rounded-2xl p-6 space-y-5"
       >
-        <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-          General Configuration
-        </h2>
+        <div className="flex items-center gap-2.5">
+          <span className="w-8 h-8 rounded-xl bg-[#123D32]/10 dark:bg-[#D6B66B]/15 text-[#123D32] dark:text-[#D6B66B] flex items-center justify-center">
+            <Settings className="w-4 h-4" />
+          </span>
+          <h2 className="font-display text-lg font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+            General Configuration
+          </h2>
+        </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-1">
-            <label className="text-xs font-medium">University Name</label>
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-[#18251F] dark:text-[#F5F1E7]">University Name</label>
             <input
               type="text"
               required
               value={universityName}
               onChange={(e) => setUniversityName(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+              className="royal-input w-full px-3 py-2 text-sm"
             />
           </div>
 
-          <div className="space-y-1">
-            <label className="text-xs font-medium">Official Support Email</label>
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-[#18251F] dark:text-[#F5F1E7]">Official Support Email</label>
             <input
               type="email"
               required
               value={supportEmail}
               onChange={(e) => setSupportEmail(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+              className="royal-input w-full px-3 py-2 text-sm"
             />
           </div>
 
-          <div className="space-y-1">
-            <label className="text-xs font-medium">Tracking ID Prefix</label>
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-[#18251F] dark:text-[#F5F1E7]">Tracking ID Prefix</label>
             <input
               type="text"
               required
               maxLength={10}
               value={trackingPrefix}
               onChange={(e) => setTrackingPrefix(e.target.value.toUpperCase())}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm font-mono"
+              className="royal-input w-full px-3 py-2 text-sm font-mono"
             />
           </div>
 
-          <div className="space-y-1">
-            <label className="text-xs font-medium">Max Attachment Size (MB)</label>
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-[#18251F] dark:text-[#F5F1E7]">Max Attachment Size (MB)</label>
             <input
               type="number"
               min={1}
               max={10}
               value={maxAttachmentSizeMB}
               onChange={(e) => setMaxAttachmentSizeMB(Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm tabular-nums"
+              className="royal-input w-full px-3 py-2 text-sm tabular-nums"
             />
           </div>
         </div>
 
-        <div className="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
-          <label className="flex items-center gap-2.5 text-sm">
+        <div className="space-y-3 pt-3 border-t border-[#123D32]/10 dark:border-[#D6B66B]/15">
+          <label className="flex items-center gap-2.5 text-sm text-[#18251F] dark:text-[#F5F1E7] cursor-pointer">
             <input
               type="checkbox"
               checked={allowStudentEditPending}
               onChange={(e) => setAllowStudentEditPending(e.target.checked)}
-              className="rounded border-slate-300"
+              className="rounded border-[#123D32]/30 accent-[#123D32] dark:accent-[#D6B66B]"
             />
             Allow students to edit complaints while status is still Pending
           </label>
-          <label className="flex items-center gap-2.5 text-sm">
+          <label className="flex items-center gap-2.5 text-sm text-[#18251F] dark:text-[#F5F1E7] cursor-pointer">
             <input
               type="checkbox"
               checked={autoNotifyAdmins}
               onChange={(e) => setAutoNotifyAdmins(e.target.checked)}
-              className="rounded border-slate-300"
+              className="rounded border-[#123D32]/30 accent-[#123D32] dark:accent-[#D6B66B]"
             />
             Notify administrators in real time upon new complaint submissions
           </label>
-          <label className="flex items-center gap-2.5 text-sm">
+          <label className="flex items-center gap-2.5 text-sm text-[#18251F] dark:text-[#F5F1E7] cursor-pointer">
             <input
               type="checkbox"
               checked={maintenanceMode}
               onChange={(e) => setMaintenanceMode(e.target.checked)}
-              className="rounded border-slate-300"
+              className="rounded border-[#123D32]/30 accent-[#123D32] dark:accent-[#D6B66B]"
             />
             Enable portal maintenance notice banner
           </label>
@@ -203,9 +208,9 @@ export function SystemSettingsPage({
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0F294A] dark:bg-blue-600 text-white text-xs font-semibold hover:bg-[#173A66]"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#123D32] hover:bg-[#0D2E26] text-[#F5F1E7] text-xs font-semibold border border-[#D6B66B]/30 transition-colors disabled:opacity-50"
           >
-            <Save className="w-4 h-4" />
+            <Save className="w-4 h-4 text-[#D6B66B]" />
             {saving ? 'Saving…' : 'Save System Settings'}
           </button>
         </div>
@@ -214,17 +219,19 @@ export function SystemSettingsPage({
       {/* Send Announcements */}
       <form
         onSubmit={handleBroadcastAnnouncement}
-        className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4"
+        className="royal-glass rounded-2xl p-6 space-y-4"
       >
-        <div className="flex items-center gap-2">
-          <Megaphone className="w-4 h-4 text-[#0F294A] dark:text-blue-400" />
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+        <div className="flex items-center gap-2.5">
+          <span className="w-8 h-8 rounded-xl bg-[#D6B66B]/20 text-[#9A792F] dark:text-[#D6B66B] flex items-center justify-center">
+            <Megaphone className="w-4 h-4" />
+          </span>
+          <h2 className="font-display text-lg font-semibold text-[#18251F] dark:text-[#F5F1E7]">
             Broadcast Student Announcement ({activeStudents.length} active recipients)
           </h2>
         </div>
 
-        <div className="space-y-1">
-          <label className="text-xs font-medium">Announcement Title</label>
+        <div className="space-y-1.5">
+          <label className="text-xs font-medium text-[#18251F] dark:text-[#F5F1E7]">Announcement Title</label>
           <input
             type="text"
             required
@@ -232,12 +239,12 @@ export function SystemSettingsPage({
             value={announceTitle}
             onChange={(e) => setAnnounceTitle(e.target.value)}
             placeholder="e.g. Semester Exam Grievance Desk Extended Hours"
-            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+            className="royal-input w-full px-3 py-2 text-sm"
           />
         </div>
 
-        <div className="space-y-1">
-          <label className="text-xs font-medium">Message</label>
+        <div className="space-y-1.5">
+          <label className="text-xs font-medium text-[#18251F] dark:text-[#F5F1E7]">Message</label>
           <textarea
             rows={3}
             required
@@ -245,7 +252,7 @@ export function SystemSettingsPage({
             value={announceMessage}
             onChange={(e) => setAnnounceMessage(e.target.value)}
             placeholder="Write an official notice to deliver directly to student notification bells…"
-            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm"
+            className="royal-input w-full px-3 py-2 text-sm"
           />
         </div>
 
@@ -253,7 +260,7 @@ export function SystemSettingsPage({
           <button
             type="submit"
             disabled={sendingAnnouncement}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 dark:bg-slate-800 text-white text-xs font-semibold hover:bg-slate-800"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#D6B66B] hover:bg-[#C4A356] text-[#0D1612] text-xs font-bold transition-colors disabled:opacity-50"
           >
             <Send className="w-4 h-4" />
             {sendingAnnouncement ? 'Sending…' : 'Send Announcement'}

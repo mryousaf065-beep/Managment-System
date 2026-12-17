@@ -111,7 +111,23 @@ export const DIRTY_DOZEN_TESTS: SecurityTestCase[] = [
     expected: 'PERMISSION_DENIED',
     description: 'Admin or student attempts to delete an audit log entry.',
   },
+  {
+    id: 13,
+    name: 'Self-Verified Student ID Spoof',
+    collection: 'users',
+    operation: 'update',
+    expected: 'PERMISSION_DENIED',
+    description: 'Student updates own user profile attempting to set studentVerificationStatus: "verified" or change an already-locked studentId.',
+  },
+  {
+    id: 14,
+    name: 'Duplicate Student ID Claim',
+    collection: 'studentIds',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    description: 'Student B attempts to overwrite or claim an already-registered /studentIds/{studentId} document.',
+  },
 ];
 
-assert.equal(DIRTY_DOZEN_TESTS.length, 12, 'Must define all 12 Dirty Dozen security checks');
-console.log('Dirty Dozen security specification validated:', DIRTY_DOZEN_TESTS.length, 'cases.');
+assert.equal(DIRTY_DOZEN_TESTS.length, 14, 'Must define all 14 security checks');
+console.log('Security rules specification validated:', DIRTY_DOZEN_TESTS.length, 'cases.');

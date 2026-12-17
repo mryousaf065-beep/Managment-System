@@ -74,6 +74,10 @@ import {
   normalizeRoutePath,
   type PublicRoutePath,
 } from './lib/routes';
+import {
+  isStudentProfileComplete,
+  mergeKustDepartments,
+} from './lib/studentIdConfig';
 import type {
   ActivityLog,
   Category,
@@ -194,19 +198,19 @@ function AuthenticatedShell({
 
   if (profile.accountStatus !== 'active') {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4">
-        <div className="max-w-md w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4 text-center">
-          <AlertTriangle className="w-10 h-10 text-amber-600 mx-auto" />
-          <h1 className="text-lg font-bold text-slate-900 dark:text-white">
+      <div className="min-h-screen bg-[#F5F1E7] dark:bg-[#0D1612] academic-grid-bg flex items-center justify-center p-4">
+        <div className="max-w-md w-full royal-glass rounded-2xl p-6 sm:p-8 space-y-4 text-center">
+          <AlertTriangle className="w-10 h-10 text-amber-600 dark:text-amber-400 mx-auto" />
+          <h1 className="text-lg font-bold font-display text-[#18251F] dark:text-[#F5F1E7]">
             Account {profile.accountStatus === 'suspended' ? 'Suspended' : 'Deactivated'}
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8]">
             Your KUST University portal access has been {profile.accountStatus}. Please contact Student Affairs or University Administration.
           </p>
           <button
             type="button"
             onClick={() => void logout()}
-            className="px-4 py-2 rounded-lg bg-[#0F294A] text-white text-xs font-semibold"
+            className="px-5 py-2.5 rounded-xl bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] text-xs font-semibold hover:bg-[#0D2E26] dark:hover:bg-[#E2C682] transition-colors"
           >
             Sign Out
           </button>
@@ -277,8 +281,8 @@ function AuthenticatedShell({
       onOpenPublicSite={onOpenPublicSite}
     >
       {settings?.maintenanceMode && (
-        <div className="mb-5 rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/30 px-4 py-3 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 shrink-0" />
+        <div className="mb-5 rounded-2xl border border-[#D6B66B]/35 bg-[#D6B66B]/12 dark:bg-[#D6B66B]/10 px-4 py-3 text-xs text-[#6B5119] dark:text-[#E5C97B] flex items-center gap-2.5">
+          <AlertTriangle className="w-4 h-4 shrink-0 text-[#9A792F] dark:text-[#D6B66B]" />
           <span>
             Maintenance Notice: KUST University IT is performing scheduled maintenance. Core complaint services remain operational.
           </span>
@@ -498,12 +502,17 @@ function AppContent() {
     setRequestedStudentRoute(null);
   }, []);
 
+  const mergedPublicDepartments = useMemo(
+    () => mergeKustDepartments(publicDepartments),
+    [publicDepartments]
+  );
+
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#F5F1E7] dark:bg-[#0D1612] flex items-center justify-center p-6">
         <div className="text-center space-y-3">
-          <div className="w-8 h-8 border-2 border-[#0F294A] dark:border-blue-500 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          <div className="w-9 h-9 border-2 border-[#123D32] dark:border-[#D6B66B] border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-xs font-medium text-[#4C5E55] dark:text-[#A9B7A8]">
             Loading KUST University Complaint Portal…
           </p>
         </div>
@@ -513,7 +522,24 @@ function AppContent() {
 
   // Safe recovery screen when Auth account exists but Firestore profile failed to create
   if (firebaseUser && profileSyncError && !profile) {
-    return <AuthPage initialMode="login" onBackHome={() => navigate('/')} />;
+    return (
+      <AuthPage
+        initialMode="login"
+        departments={mergedPublicDepartments}
+        onBackHome={() => navigate('/')}
+      />
+    );
+  }
+
+  // Google Sign-In or legacy students without Student ID & Department must complete student info before accessing dashboard
+  if (firebaseUser && profile && !isStudentProfileComplete(profile)) {
+    return (
+      <AuthPage
+        initialMode="complete_profile"
+        departments={mergedPublicDepartments}
+        onBackHome={() => navigate('/')}
+      />
+    );
   }
 
   // Authenticated portal view unless user explicitly opted to browse the public university pages
@@ -545,6 +571,7 @@ function AppContent() {
     return (
       <AuthPage
         initialMode={mode}
+        departments={mergedPublicDepartments}
         onBackHome={() => {
           setRequestedStudentRoute(null);
           navigate('/');

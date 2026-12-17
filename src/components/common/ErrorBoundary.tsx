@@ -29,21 +29,21 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
       }
 
       return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-6">
-          <div className="max-w-md w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+        <div className="min-h-screen flex items-center justify-center bg-[#F5F1E7] dark:bg-[#0D1612] p-6">
+          <div className="max-w-md w-full royal-glass rounded-2xl p-6 space-y-4">
             <div className="flex items-center gap-3 text-red-600 dark:text-red-400">
               <AlertTriangle className="w-6 h-6 shrink-0" />
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+              <h2 className="text-lg font-bold font-display text-[#18251F] dark:text-[#F5F1E7]">
                 Unable to Complete Request
               </h2>
             </div>
-            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed break-words">
+            <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8] leading-relaxed break-words">
               {friendly}
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0F294A] text-white text-sm font-medium hover:bg-[#173A66] transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#123D32] text-[#F5F1E7] dark:bg-[#D6B66B] dark:text-[#18251F] text-sm font-semibold hover:opacity-90 transition-opacity"
             >
               <RotateCcw className="w-4 h-4" />
               Reload Portal

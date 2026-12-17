@@ -15,6 +15,7 @@
         "role": { "type": "string", "enum": ["student", "admin", "super_admin"] },
         "department": { "type": "string", "maxLength": 120 },
         "studentId": { "type": "string", "maxLength": 60 },
+        "studentVerificationStatus": { "type": "string", "enum": ["unverified", "pending_review", "verified", "rejected"] },
         "phone": { "type": "string", "maxLength": 30 },
         "accountStatus": { "type": "string", "enum": ["active", "suspended", "deleted"] },
         "createdAt": { "type": "string", "format": "date-time" },
@@ -79,6 +80,8 @@
         "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "studentName": { "type": "string", "minLength": 1, "maxLength": 120 },
         "studentEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "studentRegistrationId": { "type": "string", "maxLength": 60 },
+        "studentDepartment": { "type": "string", "maxLength": 120 },
         "title": { "type": "string", "minLength": 5, "maxLength": 200 },
         "description": { "type": "string", "minLength": 20, "maxLength": 5000 },
         "categoryId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -235,6 +238,19 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "name", "email", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "StudentIdIndex": {
+      "title": "StudentIdIndex",
+      "description": "Atomic uniqueness index mapping normalized Student IDs to user UIDs without exposing PII.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "minLength": 5, "maxLength": 30, "pattern": "^[A-Z0-9\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "department": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "uid", "department", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -285,6 +301,10 @@
     "/contactMessages/{messageId}": {
       "schema": { "$ref": "#/entities/ContactMessage" },
       "description": "Public Contact Us messages reviewed by authorized administrators."
+    },
+    "/studentIds/{studentId}": {
+      "schema": { "$ref": "#/entities/StudentIdIndex" },
+      "description": "Atomic Student ID uniqueness reservation index."
     }
   }
 }

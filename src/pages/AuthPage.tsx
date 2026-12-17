@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   ArrowLeft,
   Eye,
@@ -11,14 +11,27 @@ import {
   Moon,
   ShieldAlert,
   Loader2,
+  ShieldCheck,
+  FileCheck2,
+  BellRing,
+  IdCard,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 import { isValidEmail } from '../lib/validation';
+import {
+  mergeKustDepartments,
+  normalizeStudentId,
+  resolveDepartmentPrefixRule,
+  validateStudentIdForDepartment,
+} from '../lib/studentIdConfig';
+import { SearchableDepartmentSelect } from '../components/common/SearchableDepartmentSelect';
 import { KustBrandMark } from '../components/public/KustBrandMark';
+import { KustCampusImage, Tilt3DCard } from '../components/common/AcademicMotion';
+import type { Department } from '../types';
 
-export type AuthMode = 'login' | 'signup' | 'forgot';
+export type AuthMode = 'login' | 'signup' | 'forgot' | 'complete_profile';
 
 export function formatAuthError(err: unknown): string {
   const code =
@@ -108,24 +121,28 @@ function getPasswordStrength(password: string): {
   return {
     label: 'Strong',
     score: 4,
-    barColor: 'bg-emerald-600',
-    textColor: 'text-emerald-600 dark:text-emerald-400',
+    barColor: 'bg-emerald-600 dark:bg-emerald-400',
+    textColor: 'text-emerald-700 dark:text-emerald-400',
   };
 }
 
 export function AuthPage({
   initialMode = 'login',
+  departments = [],
   onBackHome,
 }: {
   initialMode?: AuthMode;
+  departments?: Department[];
   onBackHome: () => void;
 }) {
   const {
     firebaseUser,
+    profile,
     profileSyncError,
     signInWithGoogle,
     loginWithEmail,
     signupWithEmail,
+    completeStudentProfile,
     requestPasswordReset,
     retryProfileSync,
     logout,
@@ -133,8 +150,15 @@ export function AuthPage({
   const { theme, toggleTheme } = useTheme();
   const { showToast } = useToast();
 
+  const departmentOptions = useMemo(
+    () => mergeKustDepartments(departments),
+    [departments]
+  );
+
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [fullName, setFullName] = useState('');
+  const [studentId, setStudentId] = useState('');
+  const [department, setDepartment] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -149,7 +173,19 @@ export function AuthPage({
     setNotice('');
   }, [initialMode]);
 
+  useEffect(() => {
+    if (mode === 'complete_profile' && (profile || firebaseUser)) {
+      setFullName(profile?.fullName || firebaseUser?.displayName || '');
+      setDepartment(profile?.department || '');
+      setStudentId(profile?.studentId || '');
+    }
+  }, [mode, profile, firebaseUser]);
+
   const strength = getPasswordStrength(password);
+  const selectedDeptRule = useMemo(
+    () => resolveDepartmentPrefixRule(department, departmentOptions),
+    [department, departmentOptions]
+  );
 
   const handleGoogleAuth = async () => {
     setError('');
@@ -168,6 +204,46 @@ export function AuthPage({
     e.preventDefault();
     setError('');
     setNotice('');
+
+    if (mode === 'complete_profile') {
+      if (fullName.trim().length < 2) {
+        setError('Please enter your full name (minimum 2 characters).');
+        return;
+      }
+      if (!department.trim()) {
+        setError('Please select your university department.');
+        return;
+      }
+      const sidCheck = validateStudentIdForDepartment(
+        studentId,
+        department,
+        departmentOptions
+      );
+      if (!sidCheck.valid) {
+        setError(sidCheck.error || 'Please enter a valid Student ID.');
+        return;
+      }
+
+      setLoading(true);
+      try {
+        await completeStudentProfile({
+          fullName: fullName.trim(),
+          studentId: sidCheck.normalizedId,
+          department: department.trim(),
+          departments: departmentOptions,
+        });
+        showToast(
+          'Student Profile Completed',
+          'Welcome to the KUST University Complaint Portal.',
+          'success'
+        );
+      } catch (err) {
+        setError(formatAuthError(err));
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
 
     if (!isValidEmail(email)) {
       setError('Please enter a valid email address.');
@@ -195,6 +271,19 @@ export function AuthPage({
         setError('Please enter your full name (minimum 2 characters).');
         return;
       }
+      if (!department.trim()) {
+        setError('Please select your department.');
+        return;
+      }
+      const sidCheck = validateStudentIdForDepartment(
+        studentId,
+        department,
+        departmentOptions
+      );
+      if (!sidCheck.valid) {
+        setError(sidCheck.error || 'Please enter a valid Student ID.');
+        return;
+      }
       if (password.length < 8) {
         setError('Password must be at least 8 characters long.');
         return;
@@ -209,7 +298,14 @@ export function AuthPage({
       }
       setLoading(true);
       try {
-        await signupWithEmail(fullName, email, password);
+        await signupWithEmail(
+          fullName,
+          email,
+          password,
+          sidCheck.normalizedId,
+          department.trim(),
+          departmentOptions
+        );
         showToast(
           'Registration Successful',
           'Welcome to KUST University Complaint Portal.',
@@ -241,21 +337,25 @@ export function AuthPage({
   // Safe recovery state if Firebase Auth succeeded but Firestore user document creation failed
   if (firebaseUser && profileSyncError) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4">
-        <div className="max-w-md w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-5 shadow-sm">
-          <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+      <div className="min-h-screen bg-[#F5F1E7] dark:bg-[#0D1612] academic-grid-bg flex items-center justify-center p-4">
+        <div className="max-w-md w-full royal-glass rounded-2xl p-6 sm:p-8 space-y-5">
+          <div className="w-12 h-12 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25 flex items-center justify-center">
             <ShieldAlert className="w-6 h-6" />
           </div>
           <div className="space-y-2">
-            <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+            <h1 className="text-xl font-bold font-display text-[#18251F] dark:text-[#F5F1E7]">
               Complete Account Setup
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Your authentication account (<span className="font-semibold text-slate-900 dark:text-slate-100">{firebaseUser.email}</span>) is active, but your university profile record could not finish syncing to Firestore.
+            <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8] leading-relaxed">
+              Your authentication account (
+              <span className="font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+                {firebaseUser.email}
+              </span>
+              ) is active, but your university profile record could not finish syncing to Firestore.
             </p>
           </div>
 
-          <div className="rounded-lg border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 p-3 text-xs text-red-700 dark:text-red-300 flex items-start gap-2">
+          <div className="rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 p-3 text-xs text-red-700 dark:text-red-300 flex items-start gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error || profileSyncError}</span>
           </div>
@@ -276,7 +376,7 @@ export function AuthPage({
                   setLoading(false);
                 }
               }}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#0F294A] dark:bg-blue-600 text-white text-sm font-medium hover:bg-[#173A66] dark:hover:bg-blue-700 transition-colors disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] text-sm font-semibold hover:bg-[#0D2E26] dark:hover:bg-[#E2C682] transition-colors disabled:opacity-50"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
               Retry Profile Setup
@@ -285,7 +385,7 @@ export function AuthPage({
             <button
               type="button"
               onClick={() => void logout()}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium text-[#55665D] dark:text-[#A9B7A8] hover:text-[#18251F] dark:hover:text-[#F5F1E7]"
             >
               <LogOut className="w-3.5 h-3.5" />
               Sign out and return to login
@@ -297,55 +397,485 @@ export function AuthPage({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between p-4 sm:p-6">
-      <div className="max-w-md w-full mx-auto flex items-center justify-between py-2">
-        <button
-          type="button"
-          onClick={onBackHome}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to KUST Home
-        </button>
+    <div className="min-h-screen bg-[#F5F1E7] dark:bg-[#0D1612] flex flex-col lg:flex-row">
+      {/* Left Architectural Showcase Panel (Desktop Split-Screen) */}
+      <aside className="hidden lg:flex lg:w-[46%] xl:w-1/2 emerald-panel relative overflow-hidden flex-col justify-between p-10 xl:p-14 text-[#F5F1E7]">
+        {/* Ambient Royal Gold light accents */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#D6B66B]/14 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-[#1F6A56]/35 blur-3xl"
+        />
 
-        <button
-          type="button"
-          onClick={toggleTheme}
-          className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300"
-          aria-label="Toggle theme"
-        >
-          {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-        </button>
-      </div>
-
-      <div className="max-w-md w-full mx-auto my-auto py-6">
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5">
-              <KustBrandMark className="w-8 h-8" />
-              <p className="text-xs font-semibold text-[#0F294A] dark:text-blue-400">
-                KUST University Portal
-              </p>
-            </div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              {mode === 'login'
-                ? 'Sign in to your account'
-                : mode === 'signup'
-                ? 'Create Student Account'
-                : 'Reset your password'}
-            </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400">
-              {mode === 'login'
-                ? 'Access your student complaint dashboard or administrative console.'
-                : mode === 'signup'
-                ? 'New accounts automatically receive Student privileges.'
-                : 'Enter your registered email to receive a password reset link.'}
+        {/* Crest & University Lockup */}
+        <div className="relative z-10 flex items-center gap-3.5">
+          <KustBrandMark className="w-11 h-11 shrink-0" />
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D6B66B]">
+              Kohat University of Science and Technology
+            </p>
+            <p className="text-sm font-bold font-display text-[#F5F1E7]">
+              Complaint Management System
             </p>
           </div>
+        </div>
 
-          {mode !== 'forgot' && (
-            <>
-              <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
+        {/* Interactive 3D Campus Visual */}
+        <div className="relative z-10 my-auto py-8 space-y-6">
+          <Tilt3DCard maxTilt={5}>
+            <div className="rounded-2xl p-2 bg-white/8 border border-[#D6B66B]/25 backdrop-blur-md shadow-2xl">
+              <div className="relative h-60 xl:h-72 rounded-xl overflow-hidden">
+                <KustCampusImage className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0B1D17]/85 via-[#0B1D17]/20 to-transparent" />
+                <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D6B66B]">
+                      Official University Portal
+                    </p>
+                    <h2 className="text-xl font-bold font-display text-[#F5F1E7] leading-snug">
+                      Academic Grievance & Governance
+                    </h2>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Tilt3DCard>
+
+          <div className="grid grid-cols-1 gap-3">
+            {[
+              {
+                icon: ShieldCheck,
+                title: 'Verified Institutional Security',
+                desc: 'Firebase Authentication with role-isolated student and admin access.',
+              },
+              {
+                icon: FileCheck2,
+                title: 'Documented Case Evidence',
+                desc: 'Sequential KUST tracking numbers with encrypted image and PDF storage.',
+              },
+              {
+                icon: BellRing,
+                title: 'Live Resolution Tracking',
+                desc: 'Instant status updates, departmental routing, and official administrative remarks.',
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="rounded-xl bg-white/7 border border-[#D6B66B]/18 backdrop-blur-sm px-4 py-3 flex items-start gap-3"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-[#D6B66B]/15 text-[#D6B66B] flex items-center justify-center shrink-0 mt-0.5">
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[#F5F1E7] font-display">{item.title}</p>
+                    <p className="text-xs text-[#C7D3C6] leading-relaxed mt-0.5">{item.desc}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <p className="relative z-10 text-xs text-[#A9B7A8]">
+          © {new Date().getFullYear()} Kohat University of Science & Technology · Student Affairs & Governance
+        </p>
+      </aside>
+
+      {/* Right Authentication Workspace */}
+      <main className="flex-1 academic-grid-bg flex flex-col justify-between p-4 sm:p-6 lg:p-10">
+        {/* Top Utility Bar */}
+        <div className="max-w-md w-full mx-auto flex items-center justify-between py-2">
+          {mode === 'complete_profile' ? (
+            <button
+              type="button"
+              onClick={() => void logout()}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4C5E55] dark:text-[#A9B7A8] hover:text-[#123D32] dark:hover:text-[#D6B66B] transition-colors"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Sign Out</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onBackHome}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4C5E55] dark:text-[#A9B7A8] hover:text-[#123D32] dark:hover:text-[#D6B66B] transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to KUST Home</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-[#123D32]/15 dark:border-[#D6B66B]/22 bg-white/80 dark:bg-[#18251F]/80 text-[#123D32] dark:text-[#D6B66B] hover:bg-white dark:hover:bg-[#1E2E27] transition-colors"
+            aria-label="Toggle theme"
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+        </div>
+
+        {/* Mobile Compact Campus Header Banner */}
+        <div className="lg:hidden max-w-md w-full mx-auto mt-2">
+          <div className="emerald-panel rounded-2xl p-3 flex items-center gap-3.5 text-[#F5F1E7]">
+            <div className="w-16 h-12 rounded-xl overflow-hidden shrink-0 border border-[#D6B66B]/25">
+              <KustCampusImage className="w-full h-full object-cover" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#D6B66B] truncate">
+                Kohat University of Science & Technology
+              </p>
+              <p className="text-sm font-bold font-display truncate">
+                Complaint Management Portal
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Auth Glass Card */}
+        <div className="max-w-md w-full mx-auto my-auto py-5">
+          <div className="royal-glass rounded-2xl p-6 sm:p-8 space-y-6">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2.5">
+                <KustBrandMark className="w-9 h-9 shrink-0" />
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9A792F] dark:text-[#D6B66B]">
+                    KUST University Portal
+                  </p>
+                </div>
+              </div>
+              <h1 className="text-2xl font-bold font-display text-[#123D32] dark:text-[#F5F1E7]">
+                {mode === 'complete_profile'
+                  ? 'Complete Student Information'
+                  : mode === 'login'
+                  ? 'Sign in to your account'
+                  : mode === 'signup'
+                  ? 'Create Student Account'
+                  : 'Reset your password'}
+              </h1>
+              <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8]">
+                {mode === 'complete_profile'
+                  ? 'Provide your official KUST Student ID and Department to activate dashboard access.'
+                  : mode === 'login'
+                  ? 'Access your student complaint dashboard or administrative console.'
+                  : mode === 'signup'
+                  ? 'New accounts automatically receive Student privileges.'
+                  : 'Enter your registered email to receive a password reset link.'}
+              </p>
+            </div>
+
+            {mode === 'complete_profile' && firebaseUser && (
+              <div className="rounded-xl border border-[#123D32]/15 dark:border-[#D6B66B]/22 bg-[#123D32]/5 dark:bg-[#0D1612]/60 px-3.5 py-2.5 text-xs flex items-center justify-between gap-2">
+                <span className="text-[#55665D] dark:text-[#A9B7A8]">Signed in as</span>
+                <span className="font-semibold text-[#18251F] dark:text-[#F5F1E7] truncate">
+                  {profile?.email || firebaseUser.email}
+                </span>
+              </div>
+            )}
+
+            {(mode === 'login' || mode === 'signup') && (
+              <>
+                <div className="flex items-center gap-1 p-1 rounded-xl bg-[#123D32]/8 dark:bg-[#0D1612]/70 border border-[#123D32]/10 dark:border-[#D6B66B]/15">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('login');
+                      setError('');
+                      setNotice('');
+                    }}
+                    className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-colors ${
+                      mode === 'login'
+                        ? 'bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] shadow-xs'
+                        : 'text-[#4C5E55] dark:text-[#A9B7A8] hover:text-[#18251F] dark:hover:text-[#F5F1E7]'
+                    }`}
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('signup');
+                      setError('');
+                      setNotice('');
+                    }}
+                    className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-colors ${
+                      mode === 'signup'
+                        ? 'bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] shadow-xs'
+                        : 'text-[#4C5E55] dark:text-[#A9B7A8] hover:text-[#18251F] dark:hover:text-[#F5F1E7]'
+                    }`}
+                  >
+                    Student Sign Up
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => void handleGoogleAuth()}
+                  className="w-full inline-flex items-center justify-center gap-3 px-4 py-2.5 rounded-xl border border-[#123D32]/18 dark:border-[#D6B66B]/22 bg-white/85 dark:bg-[#121D18] text-sm font-semibold text-[#18251F] dark:text-[#F5F1E7] hover:bg-white dark:hover:bg-[#18251F] transition-colors disabled:opacity-50"
+                >
+                  {loading ? (
+                    <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                  ) : (
+                    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        fill="#4285F4"
+                        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                      />
+                      <path
+                        fill="#34A853"
+                        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+                      />
+                      <path
+                        fill="#FBBC05"
+                        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+                      />
+                      <path
+                        fill="#EA4335"
+                        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+                      />
+                    </svg>
+                  )}
+                  <span>Continue with Google</span>
+                </button>
+
+                <div className="relative flex items-center justify-center">
+                  <div className="border-t border-[#123D32]/12 dark:border-[#D6B66B]/18 w-full" />
+                  <span className="px-3 text-xs text-[#55665D] dark:text-[#A9B7A8] whitespace-nowrap">
+                    or with email
+                  </span>
+                  <div className="border-t border-[#123D32]/12 dark:border-[#D6B66B]/18 w-full" />
+                </div>
+              </>
+            )}
+
+            {error && (
+              <div className="rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 p-3 text-xs text-red-700 dark:text-red-300 flex items-start gap-2 leading-relaxed">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            {notice && (
+              <div className="rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/40 p-3 text-xs text-emerald-700 dark:text-emerald-300 flex items-start gap-2 leading-relaxed">
+                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{notice}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {(mode === 'signup' || mode === 'complete_profile') && (
+                <>
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+                      Full Name <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="Ayesha Khan"
+                      autoComplete="name"
+                      className="w-full rounded-xl border px-3.5 py-2.5 text-sm royal-input"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="kust-signup-department"
+                      className="block text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]"
+                    >
+                      Department <span className="text-red-500">*</span>
+                    </label>
+                    <SearchableDepartmentSelect
+                      id="kust-signup-department"
+                      departments={departmentOptions}
+                      value={department}
+                      onChange={(nextDept) => {
+                        setDepartment(nextDept);
+                        if (error) setError('');
+                      }}
+                      placeholder="Search and select department…"
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="block text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+                        Student ID <span className="text-red-500">*</span>
+                      </label>
+                      {selectedDeptRule && (
+                        <span className="text-[11px] font-mono text-[#9A792F] dark:text-[#D6B66B]">
+                          Prefix: {selectedDeptRule.prefixes.join(' / ')}
+                        </span>
+                      )}
+                    </div>
+                    <div className="relative">
+                      <IdCard className="w-4 h-4 text-[#9A792F] dark:text-[#D6B66B] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        required
+                        value={studentId}
+                        onChange={(e) => {
+                          setStudentId(normalizeStudentId(e.target.value));
+                          if (error) setError('');
+                        }}
+                        placeholder={selectedDeptRule ? selectedDeptRule.exampleId : 'DS120262049'}
+                        className="w-full rounded-xl border pl-10 pr-3.5 py-2.5 text-sm font-mono uppercase royal-input"
+                      />
+                    </div>
+                    <p className="text-[11px] text-[#55665D] dark:text-[#A9B7A8]">
+                      {selectedDeptRule
+                        ? `Example for ${selectedDeptRule.name}: ${selectedDeptRule.exampleId}`
+                        : 'Select your department first, then enter your university registration ID.'}
+                    </p>
+                  </div>
+                </>
+              )}
+
+              {mode !== 'complete_profile' && (
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+                    Email Address {mode === 'signup' && <span className="text-red-500">*</span>}
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="student@kust.edu.pk"
+                    autoComplete="email"
+                    className="w-full rounded-xl border px-3.5 py-2.5 text-sm royal-input"
+                  />
+                </div>
+              )}
+
+              {(mode === 'login' || mode === 'signup') && (
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <label className="block text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+                      Password {mode === 'signup' && <span className="text-red-500">*</span>}
+                    </label>
+                    {mode === 'login' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMode('forgot');
+                          setError('');
+                          setNotice('');
+                        }}
+                        className="text-xs text-[#123D32] dark:text-[#D6B66B] hover:underline font-semibold"
+                      >
+                        Forgot password?
+                      </button>
+                    )}
+                  </div>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="••••••••"
+                      autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                      className="w-full rounded-xl border px-3.5 py-2.5 pr-10 text-sm royal-input"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((p) => !p)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#55665D] dark:text-[#A9B7A8] hover:text-[#123D32] dark:hover:text-[#F5F1E7] p-1"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+
+                  {mode === 'signup' && password.length > 0 && (
+                    <div className="space-y-1 pt-1">
+                      <div className="grid grid-cols-4 gap-1">
+                        {[1, 2, 3, 4].map((idx) => (
+                          <div
+                            key={idx}
+                            className={`h-1 rounded-full transition-colors ${
+                              idx <= strength.score
+                                ? strength.barColor
+                                : 'bg-[#123D32]/15 dark:bg-[#D6B66B]/15'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="text-[#55665D] dark:text-[#A9B7A8]">
+                          Use 8+ chars with letters & numbers
+                        </span>
+                        <span className={`font-semibold ${strength.textColor}`}>{strength.label}</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {mode === 'signup' && (
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+                    Confirm Password <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="••••••••"
+                    autoComplete="new-password"
+                    className="w-full rounded-xl border px-3.5 py-2.5 text-sm royal-input"
+                  />
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] text-sm font-semibold hover:bg-[#0D2E26] dark:hover:bg-[#E2C682] transition-colors disabled:opacity-50 shadow-sm"
+              >
+                {loading && <Loader2 className="w-4 h-4 animate-spin shrink-0" />}
+                <span>
+                  {loading
+                    ? mode === 'complete_profile'
+                      ? 'Saving Student Information…'
+                      : mode === 'login'
+                      ? 'Signing In…'
+                      : mode === 'signup'
+                      ? 'Creating Account…'
+                      : 'Sending Reset Email…'
+                    : mode === 'complete_profile'
+                    ? 'Save & Continue to Dashboard'
+                    : mode === 'login'
+                    ? 'Sign In'
+                    : mode === 'signup'
+                    ? 'Create Account'
+                    : 'Send Reset Email'}
+                </span>
+              </button>
+
+              {mode === 'complete_profile' && (
+                <button
+                  type="button"
+                  onClick={() => void logout()}
+                  className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[#4C5E55] dark:text-[#A9B7A8] hover:underline pt-1"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  Sign out and use another account
+                </button>
+              )}
+
+              {mode === 'forgot' && (
                 <button
                   type="button"
                   onClick={() => {
@@ -353,242 +883,19 @@ export function AuthPage({
                     setError('');
                     setNotice('');
                   }}
-                  className={`flex-1 py-2 text-xs font-semibold rounded-md transition-colors ${
-                    mode === 'login'
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400'
-                  }`}
+                  className="w-full text-center text-xs font-medium text-[#4C5E55] dark:text-[#A9B7A8] hover:underline pt-1"
                 >
-                  Sign In
+                  Return to Sign In
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('signup');
-                    setError('');
-                    setNotice('');
-                  }}
-                  className={`flex-1 py-2 text-xs font-semibold rounded-md transition-colors ${
-                    mode === 'signup'
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400'
-                  }`}
-                >
-                  Student Sign Up
-                </button>
-              </div>
-
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => void handleGoogleAuth()}
-                className="w-full inline-flex items-center justify-center gap-3 px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm font-medium text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
-              >
-                {loading ? (
-                  <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                ) : (
-                  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                    <path
-                      fill="#4285F4"
-                      d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
-                    />
-                    <path
-                      fill="#34A853"
-                      d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
-                    />
-                    <path
-                      fill="#FBBC05"
-                      d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
-                    />
-                    <path
-                      fill="#EA4335"
-                      d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
-                    />
-                  </svg>
-                )}
-                <span>Continue with Google</span>
-              </button>
-
-              <div className="relative flex items-center justify-center">
-                <div className="border-t border-slate-200 dark:border-slate-800 w-full" />
-                <span className="bg-white dark:bg-slate-900 px-3 text-xs text-slate-400 whitespace-nowrap">
-                  or with email
-                </span>
-                <div className="border-t border-slate-200 dark:border-slate-800 w-full" />
-              </div>
-            </>
-          )}
-
-          {error && (
-            <div className="rounded-lg border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 p-3 text-xs text-red-700 dark:text-red-300 flex items-start gap-2 leading-relaxed">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          {notice && (
-            <div className="rounded-lg border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/40 p-3 text-xs text-emerald-700 dark:text-emerald-300 flex items-start gap-2 leading-relaxed">
-              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{notice}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {mode === 'signup' && (
-              <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Full Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Ayesha Khan"
-                  autoComplete="name"
-                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F294A] dark:focus:ring-blue-500"
-                />
-              </div>
-            )}
-
-            <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-                Email Address
-              </label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="student@kust.edu.pk"
-                autoComplete="email"
-                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F294A] dark:focus:ring-blue-500"
-              />
-            </div>
-
-            {mode !== 'forgot' && (
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-                    Password
-                  </label>
-                  {mode === 'login' && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMode('forgot');
-                        setError('');
-                        setNotice('');
-                      }}
-                      className="text-xs text-[#0F294A] dark:text-blue-400 hover:underline font-medium"
-                    >
-                      Forgot password?
-                    </button>
-                  )}
-                </div>
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F294A] dark:focus:ring-blue-500"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((p) => !p)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-
-                {mode === 'signup' && password.length > 0 && (
-                  <div className="space-y-1 pt-1">
-                    <div className="grid grid-cols-4 gap-1">
-                      {[1, 2, 3, 4].map((idx) => (
-                        <div
-                          key={idx}
-                          className={`h-1 rounded-full transition-colors ${
-                            idx <= strength.score
-                              ? strength.barColor
-                              : 'bg-slate-200 dark:bg-slate-800'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-slate-500 dark:text-slate-400">
-                        Use 8+ chars with letters & numbers
-                      </span>
-                      <span className={`font-semibold ${strength.textColor}`}>{strength.label}</span>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {mode === 'signup' && (
-              <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-                  Confirm Password
-                </label>
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="••••••••"
-                  autoComplete="new-password"
-                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F294A] dark:focus:ring-blue-500"
-                />
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#0F294A] dark:bg-blue-600 text-white text-sm font-semibold hover:bg-[#173A66] dark:hover:bg-blue-700 transition-colors disabled:opacity-50"
-            >
-              {loading && <Loader2 className="w-4 h-4 animate-spin shrink-0" />}
-              <span>
-                {loading
-                  ? mode === 'login'
-                    ? 'Signing In…'
-                    : mode === 'signup'
-                    ? 'Creating Account…'
-                    : 'Sending Reset Email…'
-                  : mode === 'login'
-                  ? 'Sign In'
-                  : mode === 'signup'
-                  ? 'Create Account'
-                  : 'Send Reset Email'}
-              </span>
-            </button>
-
-            {mode === 'forgot' && (
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('login');
-                  setError('');
-                  setNotice('');
-                }}
-                className="w-full text-center text-xs font-medium text-slate-600 dark:text-slate-400 hover:underline pt-1"
-              >
-                Return to Sign In
-              </button>
-            )}
-          </form>
+              )}
+            </form>
+          </div>
         </div>
-      </div>
 
-      <p className="text-center text-xs text-slate-500 dark:text-slate-400 py-2">
-        KUST University Complaint Management System · Secured by Firebase Authentication
-      </p>
+        <p className="text-center text-xs text-[#55665D] dark:text-[#A9B7A8] py-2">
+          KUST University Complaint Management System · Secured by Firebase Authentication
+        </p>
+      </main>
     </div>
   );
 }
