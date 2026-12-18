@@ -162,7 +162,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           sessionStorage.removeItem('kust_google_redirect_pending');
         }
         if (redirectResult?.user) {
-          await syncUserAccount(redirectResult.user);
+          setFirebaseUser(redirectResult.user);
+          try {
+            await syncUserAccount(redirectResult.user);
+          } catch (syncErr) {
+            if (active) {
+              const message =
+                syncErr instanceof Error
+                  ? syncErr.message
+                  : 'Unable to initialize your Firestore user profile. Please retry.';
+              console.error('Error synchronizing user profile after redirect:', syncErr);
+              setProfileSyncError(message);
+            }
+          }
         }
       } catch (redirectErr) {
         if (!active) return;

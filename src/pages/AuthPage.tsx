@@ -78,7 +78,11 @@ export function formatAuthError(err: unknown): string {
     return 'Google sign-in popup was closed before completion.';
   }
   if (combined.includes('auth/unauthorized-domain')) {
-    return 'This website domain is not authorized for Google Sign-In. Please contact the KUST Portal administrator to allowlist this domain in Firebase Authentication.';
+    const currentHost =
+      typeof window !== 'undefined' && window.location?.hostname
+        ? window.location.hostname
+        : 'this domain';
+    return `Google Sign-In is not authorized for "${currentHost}". Add "${currentHost}" in Firebase Console → Authentication → Settings → Authorized domains, then try again.`;
   }
   if (combined.includes('auth/popup-blocked')) {
     return 'Google sign-in popup was blocked and redirect could not complete in this browser context. Please allow popups for this site or open the portal in a full browser tab.';
