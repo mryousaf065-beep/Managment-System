@@ -373,8 +373,9 @@ export function PublicLayout({
 
           {/* Footer Bottom Bar */}
           <div className="mt-10 pt-6 border-t border-[#FFFFFF]/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#F3EBDD]/80">
-            <p>
-              © {new Date().getFullYear()} Kohat University of Science & Technology · Complaint Management System
+            <p className="text-center sm:text-left leading-relaxed text-[#F3EBDD]/85">
+              © 2026 KUST Complaint Management System. All Rights Reserved. Designed &amp; Developed by{' '}
+              <span className="font-semibold text-[#D4AF7F]">Yousaf</span>.
             </p>
             <div className="flex items-center gap-3">
               <button
