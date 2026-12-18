@@ -31,6 +31,8 @@ import {
   KUST_HERO_CAMPUS_URL,
   KustCampusImage,
   Tilt3DCard,
+  useIsCoarsePointer,
+  usePreferLiteVideo,
 } from '../../components/common/AcademicMotion';
 import { VisualFlowcharts } from '../../components/common/VisualFlowcharts';
 import { ContactInquiryForm } from '../../components/public/ContactInquiryForm';
@@ -40,8 +42,10 @@ import type { Category, Department } from '../../types';
 import type { PublicRoutePath } from '../../lib/routes';
 
 const HERO_CAMPUS_VIDEO = '/assets/aistudio/University_campus_reveal_3D_anim__856bc5bf_d5e2db8a.mp4';
+const HERO_CAMPUS_VIDEO_MOBILE = '/assets/aistudio/University_campus_reveal_3D_anim__856bc5bf_d5e2db8a-mobile.mp4';
 const ABOUT_STORY_VIDEO = '/assets/aistudio/Student_submitting_online_univer__098435af_4ba954f4.mp4';
-const GOVERNANCE_HALL_IMG = '/assets/aistudio/image_1765b5c0.png';
+const ABOUT_STORY_VIDEO_MOBILE = '/assets/aistudio/Student_submitting_online_univer__098435af_4ba954f4-mobile.mp4';
+const GOVERNANCE_HALL_IMG = KUST_HERO_CAMPUS_URL;
 
 const HOME_HOW_IT_WORKS_STEPS = [
   {
@@ -127,43 +131,129 @@ export function HomePage({
   onSubmitComplaint: () => void;
 }) {
   const prefersReducedMotion = useReducedMotion();
+  const isCoarsePointer = useIsCoarsePointer();
+  const preferLiteVideo = usePreferLiteVideo();
+  const disableHeavyMotion = Boolean(prefersReducedMotion || isCoarsePointer);
+
   const [openFaqId, setOpenFaqId] = useState<string>(PUBLIC_FAQS[0].id);
   const [activeWorkflowIdx, setActiveWorkflowIdx] = useState<number>(0);
   const [aboutVideoError, setAboutVideoError] = useState(false);
   const [heroVideoError, setHeroVideoError] = useState(false);
+  const [shouldLoadAboutVideo, setShouldLoadAboutVideo] = useState(false);
 
+  const heroSectionRef = useRef<HTMLElement | null>(null);
   const heroVideoRef = useRef<HTMLVideoElement | null>(null);
   const aboutVideoRef = useRef<HTMLVideoElement | null>(null);
   const aboutSectionRef = useRef<HTMLElement | null>(null);
 
+  const heroVideoSrc = preferLiteVideo ? HERO_CAMPUS_VIDEO_MOBILE : HERO_CAMPUS_VIDEO;
+  const aboutVideoSrc = preferLiteVideo ? ABOUT_STORY_VIDEO_MOBILE : ABOUT_STORY_VIDEO;
+
+  // Play Hero video only while visible in viewport and tab is active
   useEffect(() => {
     const video = heroVideoRef.current;
-    if (!video || heroVideoError) return;
+    const target = heroSectionRef.current;
+    if (!video || !target || heroVideoError || prefersReducedMotion) return;
+
     video.defaultMuted = true;
     video.muted = true;
-    const playPromise = video.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {
-        // Fallback poster image handles environments where autoplay is restricted
-      });
+
+    let isVisible = true;
+    const syncPlayback = () => {
+      if (document.hidden || !isVisible) {
+        video.pause();
+        return;
+      }
+      const p = video.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    };
+
+    const observer =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              isVisible = Boolean(entries[0]?.isIntersecting);
+              syncPlayback();
+            },
+            { threshold: 0.08 }
+          )
+        : null;
+
+    if (observer) observer.observe(target);
+    document.addEventListener('visibilitychange', syncPlayback);
+    syncPlayback();
+
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', syncPlayback);
+    };
+  }, [heroVideoError, prefersReducedMotion, heroVideoSrc]);
+
+  // Lazy-mount About video only when user scrolls close to the About section, and auto-pause offscreen
+  useEffect(() => {
+    const target = aboutSectionRef.current;
+    if (!target || prefersReducedMotion || aboutVideoError) return;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      setShouldLoadAboutVideo(true);
+      return;
     }
-  }, [heroVideoError]);
+
+    const preloadObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setShouldLoadAboutVideo(true);
+          preloadObserver.disconnect();
+        }
+      },
+      { rootMargin: '280px 0px' }
+    );
+    preloadObserver.observe(target);
+    return () => preloadObserver.disconnect();
+  }, [prefersReducedMotion, aboutVideoError]);
 
   useEffect(() => {
     const video = aboutVideoRef.current;
-    if (!video || aboutVideoError) return;
+    const target = aboutSectionRef.current;
+    if (!video || !target || !shouldLoadAboutVideo || aboutVideoError || prefersReducedMotion) {
+      return;
+    }
+
     video.defaultMuted = true;
     video.muted = true;
-    const playPromise = video.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {
-        // Fallback poster image handles environments where autoplay is restricted
-      });
-    }
-  }, [aboutVideoError]);
+
+    let isVisible = false;
+    const syncPlayback = () => {
+      if (document.hidden || !isVisible) {
+        video.pause();
+        return;
+      }
+      const p = video.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    };
+
+    const playObserver =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              isVisible = Boolean(entries[0]?.isIntersecting);
+              syncPlayback();
+            },
+            { threshold: 0.12 }
+          )
+        : null;
+
+    if (playObserver) playObserver.observe(target);
+    document.addEventListener('visibilitychange', syncPlayback);
+
+    return () => {
+      playObserver?.disconnect();
+      document.removeEventListener('visibilitychange', syncPlayback);
+    };
+  }, [shouldLoadAboutVideo, aboutVideoError, prefersReducedMotion, aboutVideoSrc]);
 
   const { scrollY } = useScroll();
-  const heroParallaxY = useTransform(scrollY, [0, 520], [0, prefersReducedMotion ? 0 : 28]);
+  const heroParallaxY = useTransform(scrollY, [0, 520], [0, disableHeavyMotion ? 0 : 28]);
 
   const { scrollYProgress: aboutScrollProgress } = useScroll({
     target: aboutSectionRef,
@@ -172,7 +262,7 @@ export function HomePage({
   const aboutImageParallaxY = useTransform(
     aboutScrollProgress,
     [0, 1],
-    prefersReducedMotion ? [0, 0] : [18, -18]
+    disableHeavyMotion ? [0, 0] : [18, -18]
   );
 
   const activeDepartmentCount = departments.filter((d) => d.isActive !== false).length;
@@ -188,7 +278,7 @@ export function HomePage({
   return (
     <div className="relative overflow-x-clip">
       {/* 1. HERO SECTION — Cinematic University Introduction */}
-      <section className="relative academic-grid-bg border-b border-[#E9DED6]">
+      <section ref={heroSectionRef} className="relative academic-grid-bg border-b border-[#E9DED6]">
         {/* Subtle ambient burgundy cinematic lighting */}
         <div
           aria-hidden="true"
@@ -280,35 +370,35 @@ export function HomePage({
               initial={prefersReducedMotion ? false : { opacity: 0, y: 20, scale: 0.985 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-              style={{ y: heroParallaxY }}
+              style={disableHeavyMotion ? undefined : { y: heroParallaxY }}
               className="lg:col-span-6 relative"
             >
               {/* Subtle floating burgundy architectural corner accents behind the 3D frame */}
               <motion.div
                 aria-hidden="true"
-                animate={prefersReducedMotion ? undefined : { y: [0, -6, 0] }}
+                animate={disableHeavyMotion ? undefined : { y: [0, -6, 0] }}
                 transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
                 className="hidden sm:block pointer-events-none absolute -top-3 -left-3 w-24 h-24 rounded-tl-3xl border-t-2 border-l-2 border-[#702333]/25"
               />
               <motion.div
                 aria-hidden="true"
-                animate={prefersReducedMotion ? undefined : { y: [0, 6, 0] }}
+                animate={disableHeavyMotion ? undefined : { y: [0, 6, 0] }}
                 transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut', delay: 1.2 }}
                 className="hidden sm:block pointer-events-none absolute -bottom-3 -right-3 w-24 h-24 rounded-br-3xl border-b-2 border-r-2 border-[#702333]/25"
               />
 
               <Tilt3DCard intensity={4} className="rounded-3xl">
                 <div className="relative rounded-3xl overflow-hidden border border-[#E9DED6] bg-[#481421] shadow-2xl aspect-[16/10]">
-                  {!heroVideoError ? (
+                  {!heroVideoError && !prefersReducedMotion ? (
                     <video
                       ref={heroVideoRef}
-                      src={HERO_CAMPUS_VIDEO}
+                      src={heroVideoSrc}
                       poster={KUST_HERO_CAMPUS_URL}
                       autoPlay
                       muted
                       loop
                       playsInline
-                      preload="auto"
+                      preload="metadata"
                       disablePictureInPicture
                       onError={() => setHeroVideoError(true)}
                       aria-label="Kohat University of Science and Technology campus cinematic reveal"
@@ -333,7 +423,7 @@ export function HomePage({
 
                   {/* Top floating architectural security plaque */}
                   <motion.div
-                    animate={prefersReducedMotion ? undefined : { y: [0, -5, 0] }}
+                    animate={disableHeavyMotion ? undefined : { y: [0, -5, 0] }}
                     transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
                     className="hidden sm:flex absolute top-4 right-4 z-10 items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#481421]/90 backdrop-blur-md border border-[#F3EBDD]/30 text-[#FFFFFF] shadow-lg"
                   >
@@ -382,13 +472,13 @@ export function HomePage({
               aria-hidden="true"
               className="hidden sm:block pointer-events-none absolute -inset-2 rounded-3xl border border-[#702333]/15 bg-[#F3EBDD]/40 translate-x-2 translate-y-2"
             />
-            <motion.div style={{ y: aboutImageParallaxY }} className="relative">
+            <motion.div style={disableHeavyMotion ? undefined : { y: aboutImageParallaxY }} className="relative">
               <Tilt3DCard intensity={4}>
                 <div className="group aspect-[4/3] rounded-2xl overflow-hidden border border-[#E9DED6] bg-[#FAF8F5] shadow-lg relative">
-                  {!aboutVideoError ? (
+                  {shouldLoadAboutVideo && !aboutVideoError && !prefersReducedMotion ? (
                     <video
                       ref={aboutVideoRef}
-                      src={ABOUT_STORY_VIDEO}
+                      src={aboutVideoSrc}
                       poster={GOVERNANCE_HALL_IMG}
                       autoPlay
                       muted

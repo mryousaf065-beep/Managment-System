@@ -1,5 +1,3 @@
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
 import type { Complaint } from '../types';
 
 function formatDate(d: Date | null): string {
@@ -297,7 +295,7 @@ export function exportComplaintsExcel(complaints: Complaint[], filename = 'kust-
   triggerBlobDownload(blob, filename);
 }
 
-export function exportComplaintsPDF(
+export async function exportComplaintsPDF(
   complaints: Complaint[],
   summary: {
     total: number;
@@ -309,6 +307,10 @@ export function exportComplaintsPDF(
   },
   filename = 'kust-complaints-report.pdf'
 ) {
+  const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+    import('jspdf'),
+    import('jspdf-autotable'),
+  ]);
   const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
 
   doc.setFontSize(16);

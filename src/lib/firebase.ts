@@ -20,11 +20,12 @@ const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
 export const db = getFirestore(app, FIRESTORE_DATABASE_ID);
 export const auth = getAuth(app);
-if (typeof window !== 'undefined') {
-  void setPersistence(auth, browserLocalPersistence).catch((err) => {
-    console.warn('Non-blocking Auth persistence setup notice:', err);
-  });
-}
+export const authPersistenceReady: Promise<void> =
+  typeof window !== 'undefined'
+    ? setPersistence(auth, browserLocalPersistence).catch((err) => {
+        console.warn('Non-blocking Auth persistence setup notice:', err);
+      })
+    : Promise.resolve();
 
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });

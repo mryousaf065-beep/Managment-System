@@ -9,10 +9,13 @@ import {
   ArrowRight,
   Lock,
 } from 'lucide-react';
-import { Tilt3DCard, AcademicReveal } from '../../components/common/AcademicMotion';
+import {
+  Tilt3DCard,
+  AcademicReveal,
+  KustCampusImage,
+  KUST_HERO_CAMPUS_URL,
+} from '../../components/common/AcademicMotion';
 import type { PublicRoutePath } from '../../lib/routes';
-
-const GOVERNANCE_HALL_IMG = '/assets/aistudio/image_1765b5c0.png';
 
 export function AboutPage({
   onNavigate,
@@ -21,8 +24,6 @@ export function AboutPage({
   onNavigate: (path: PublicRoutePath) => void;
   onSubmitComplaint: () => void;
 }) {
-  const [imgErr, setImgErr] = React.useState(false);
-
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-16">
       {/* Intro Split */}
@@ -60,22 +61,12 @@ export function AboutPage({
           <Tilt3DCard maxTilt={5}>
             <div className="royal-glass rounded-2xl p-2">
               <div className="h-[280px] sm:h-[330px] rounded-xl overflow-hidden bg-[#641E32] relative">
-                {!imgErr ? (
-                  <img
-                    src={GOVERNANCE_HALL_IMG}
-                    alt="KUST University Student Services Hall"
-                    referrerPolicy="no-referrer"
-                    onError={() => setImgErr(true)}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full emerald-panel flex flex-col items-center justify-center p-8 text-center">
-                    <ShieldCheck className="w-10 h-10 text-[#D4AF7F] mb-3" />
-                    <p className="text-sm font-semibold text-[#F4EBDD] font-display">
-                      KUST University Student Governance
-                    </p>
-                  </div>
-                )}
+                <KustCampusImage
+                  primarySrc={KUST_HERO_CAMPUS_URL}
+                  alt="KUST University Student Services Hall"
+                  loading="eager"
+                  className="w-full h-full object-cover"
+                />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#19090E]/70 via-transparent to-transparent pointer-events-none" />
                 <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between text-xs text-[#F4EBDD]">
                   <span className="font-display font-semibold">Kohat University Campus</span>

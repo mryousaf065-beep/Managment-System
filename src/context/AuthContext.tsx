@@ -2,6 +2,8 @@ import React, { createContext, useContext, useEffect, useState, useCallback, use
 import {
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
@@ -14,7 +16,14 @@ import {
   type User as FirebaseUser,
 } from 'firebase/auth';
 import { doc, onSnapshot } from 'firebase/firestore';
-import { auth, db, googleProvider, handleFirestoreError, OperationType } from '../lib/firebase';
+import {
+  auth,
+  authPersistenceReady,
+  db,
+  googleProvider,
+  handleFirestoreError,
+  OperationType,
+} from '../lib/firebase';
 import {
   completeStudentRegistrationProfile,
   ensureUserProfile,
@@ -28,7 +37,9 @@ interface AuthContextValue {
   profile: UserProfile | null;
   authReady: boolean;
   profileSyncError: string | null;
-  signInWithGoogle: () => Promise<void>;
+  authRedirectError: unknown | null;
+  clearAuthRedirectError: () => void;
+  signInWithGoogle: () => Promise<'popup' | 'redirect' | 'cancelled'>;
   loginWithEmail: (email: string, password: string) => Promise<void>;
   signupWithEmail: (
     fullName: string,
@@ -59,6 +70,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [profileSyncError, setProfileSyncError] = useState<string | null>(null);
+  const [authRedirectError, setAuthRedirectError] = useState<unknown | null>(null);
+
+  const clearAuthRedirectError = useCallback(() => {
+    setAuthRedirectError(null);
+  }, []);
 
   // Deduplicate concurrent profile initialization calls and preserve signup student details across onAuthStateChanged
   const pendingSignupRef = useRef<{
@@ -104,7 +120,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const ensured = await ensureUserProfile(user, effectiveDetails);
         setProfile(ensured);
         if (ensured.role === 'admin' || ensured.role === 'super_admin') {
-          await seedInitialUniversityData(ensured.uid);
+          const seedFlagKey = `kust_seed_checked_${ensured.uid}`;
+          const alreadyChecked =
+            typeof sessionStorage !== 'undefined' && sessionStorage.getItem(seedFlagKey) === '1';
+          if (!alreadyChecked) {
+            await seedInitialUniversityData(ensured.uid);
+            if (typeof sessionStorage !== 'undefined') {
+              sessionStorage.setItem(seedFlagKey, '1');
+            }
+          }
         }
         if (matchedPending) {
           pendingSignupRef.current = null;
@@ -123,39 +147,82 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   useEffect(() => {
-    const unsubAuth = onAuthStateChanged(auth, async (user) => {
-      setFirebaseUser(user);
-      if (!user) {
-        setProfile(null);
-        setProfileSyncError(null);
-        setAuthReady(true);
-        return;
-      }
+    let active = true;
+    let unsubAuth: (() => void) | undefined;
 
-      if (user.isAnonymous) {
-        await signOut(auth).catch(() => {});
-        setProfile(null);
-        setProfileSyncError(null);
-        setAuthReady(true);
-        return;
-      }
+    const initAuth = async () => {
+      await authPersistenceReady;
+      if (!active) return;
 
+      // Resolve any returning Google OAuth redirect BEFORE registering the auth gate
       try {
-        await syncUserAccount(user);
-      } catch (err) {
-        const message =
-          err instanceof Error
-            ? err.message
-            : 'Unable to initialize your Firestore user profile. Please retry.';
-        console.error('Error synchronizing user profile:', err);
-        setProfileSyncError(message);
-      } finally {
-        setAuthReady(true);
+        const redirectResult = await getRedirectResult(auth);
+        if (!active) return;
+        if (typeof sessionStorage !== 'undefined') {
+          sessionStorage.removeItem('kust_google_redirect_pending');
+        }
+        if (redirectResult?.user) {
+          await syncUserAccount(redirectResult.user);
+        }
+      } catch (redirectErr) {
+        if (!active) return;
+        if (typeof sessionStorage !== 'undefined') {
+          sessionStorage.removeItem('kust_google_redirect_pending');
+        }
+        const code =
+          typeof (redirectErr as { code?: unknown })?.code === 'string'
+            ? (redirectErr as { code: string }).code
+            : '';
+        if (
+          code !== 'auth/popup-closed-by-user' &&
+          code !== 'auth/cancelled-popup-request' &&
+          code !== 'auth/redirect-cancelled-by-user'
+        ) {
+          console.error('Google redirect authentication error:', redirectErr);
+          setAuthRedirectError(redirectErr);
+        }
       }
-    });
+
+      if (!active) return;
+
+      unsubAuth = onAuthStateChanged(auth, async (user) => {
+        if (!active) return;
+        setFirebaseUser(user);
+        if (!user) {
+          setProfile(null);
+          setProfileSyncError(null);
+          setAuthReady(true);
+          return;
+        }
+
+        if (user.isAnonymous) {
+          await signOut(auth).catch(() => {});
+          setProfile(null);
+          setProfileSyncError(null);
+          setAuthReady(true);
+          return;
+        }
+
+        try {
+          await syncUserAccount(user);
+        } catch (err) {
+          const message =
+            err instanceof Error
+              ? err.message
+              : 'Unable to initialize your Firestore user profile. Please retry.';
+          console.error('Error synchronizing user profile:', err);
+          setProfileSyncError(message);
+        } finally {
+          setAuthReady(true);
+        }
+      });
+    };
+
+    void initAuth();
 
     return () => {
-      unsubAuth();
+      active = false;
+      if (unsubAuth) unsubAuth();
     };
   }, [syncUserAccount]);
 
@@ -194,9 +261,55 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => unsubProfile();
   }, [activeUid, hasProfile]);
 
-  const signInWithGoogle = async () => {
+  const signInWithGoogle = async (): Promise<'popup' | 'redirect' | 'cancelled'> => {
     setProfileSyncError(null);
-    await signInWithPopup(auth, googleProvider);
+    setAuthRedirectError(null);
+    try {
+      // Invoke signInWithPopup synchronously inside click handler to preserve browser user activation
+      const cred = await signInWithPopup(auth, googleProvider);
+      try {
+        await syncUserAccount(cred.user);
+      } catch (syncErr) {
+        const message =
+          syncErr instanceof Error
+            ? syncErr.message
+            : 'Signed in, but your Firestore profile could not be loaded.';
+        setProfileSyncError(message);
+        throw syncErr;
+      }
+      return 'popup';
+    } catch (err) {
+      const code =
+        typeof (err as { code?: unknown })?.code === 'string'
+          ? (err as { code: string }).code
+          : '';
+      const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
+
+      // User closed or superseded popup — return gracefully without erroring
+      if (
+        code === 'auth/popup-closed-by-user' ||
+        code === 'auth/cancelled-popup-request'
+      ) {
+        return 'cancelled';
+      }
+
+      // Browser blocked popup or popup unsupported -> automatic redirect fallback
+      const shouldFallbackToRedirect =
+        code === 'auth/popup-blocked' ||
+        code === 'auth/operation-not-supported-in-this-environment' ||
+        (msg.includes('popup') && msg.includes('blocked'));
+
+      if (shouldFallbackToRedirect) {
+        await authPersistenceReady;
+        if (typeof sessionStorage !== 'undefined') {
+          sessionStorage.setItem('kust_google_redirect_pending', '1');
+        }
+        await signInWithRedirect(auth, googleProvider);
+        return 'redirect';
+      }
+
+      throw err;
+    }
   };
 
   const loginWithEmail = async (email: string, password: string) => {
@@ -366,6 +479,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         profile,
         authReady,
         profileSyncError,
+        authRedirectError,
+        clearAuthRedirectError,
         signInWithGoogle,
         loginWithEmail,
         signupWithEmail,

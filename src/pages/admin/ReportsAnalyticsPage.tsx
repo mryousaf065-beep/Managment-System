@@ -142,24 +142,28 @@ export function ReportsAnalyticsPage({ complaints }: { complaints: Complaint[] }
       .filter((d) => d.value > 0);
   }, [filtered]);
 
-  const handleExport = (type: 'csv' | 'excel' | 'pdf') => {
+  const handleExport = async (type: 'csv' | 'excel' | 'pdf') => {
     if (filtered.length === 0) {
       showToast('No Records', 'There are no complaints in the selected range to export.', 'error');
       return;
     }
-    if (type === 'csv') exportComplaintsCSV(filtered);
-    if (type === 'excel') exportComplaintsExcel(filtered);
-    if (type === 'pdf') {
-      exportComplaintsPDF(filtered, {
-        total: metrics.total,
-        resolved: metrics.resolved,
-        pending: metrics.pending,
-        inProgress: metrics.inProgress,
-        rejected: metrics.rejected,
-        resolutionRate: metrics.resolutionRate,
-      });
+    try {
+      if (type === 'csv') exportComplaintsCSV(filtered);
+      if (type === 'excel') exportComplaintsExcel(filtered);
+      if (type === 'pdf') {
+        await exportComplaintsPDF(filtered, {
+          total: metrics.total,
+          resolved: metrics.resolved,
+          pending: metrics.pending,
+          inProgress: metrics.inProgress,
+          rejected: metrics.rejected,
+          resolutionRate: metrics.resolutionRate,
+        });
+      }
+      showToast('Report Exported', `Downloaded ${type.toUpperCase()} report for ${filtered.length} records.`, 'success');
+    } catch {
+      showToast('Export Failed', `Could not generate ${type.toUpperCase()} report. Please try again.`, 'error');
     }
-    showToast('Report Exported', `Downloaded ${type.toUpperCase()} report for ${filtered.length} records.`, 'success');
   };
 
   return (

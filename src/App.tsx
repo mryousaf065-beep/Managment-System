@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react';
+import React, { Suspense, lazy, useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import { MotionConfig } from 'framer-motion';
 import {
   LayoutDashboard,
@@ -21,36 +21,115 @@ import {
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
-import { DashboardLayout, type NavItem } from './layouts/DashboardLayout';
 import { PublicLayout } from './layouts/PublicLayout';
-import { AuthPage, type AuthMode } from './pages/AuthPage';
 import { HomePage } from './pages/public/HomePage';
-import { AboutPage } from './pages/public/AboutPage';
-import { HowItWorksPage } from './pages/public/HowItWorksPage';
-import { DepartmentsPage as PublicDepartmentsPage } from './pages/public/DepartmentsPage';
-import { ContactPage } from './pages/public/ContactPage';
-import { FaqPage } from './pages/public/FaqPage';
-import { GuidelinesPage } from './pages/public/GuidelinesPage';
-import { SupportPage } from './pages/public/SupportPage';
-import { PrivacyPolicyPage, TermsPage } from './pages/public/LegalPages';
-import { ProfileView } from './components/common/ProfileView';
-import { NotificationsPage } from './components/common/NotificationsPage';
-import { StudentDashboard } from './pages/student/StudentDashboard';
-import { SubmitComplaintPage } from './pages/student/SubmitComplaintPage';
-import { MyComplaintsPage } from './pages/student/MyComplaintsPage';
-import { ComplaintDetailPage } from './pages/student/ComplaintDetailPage';
-import { AdminDashboard } from './pages/admin/AdminDashboard';
-import { AdminComplaintsPage } from './pages/admin/AdminComplaintsPage';
-import { StudentManagementPage } from './pages/admin/StudentManagementPage';
-import { AdminManagementPage } from './pages/admin/AdminManagementPage';
-import { DepartmentsPage } from './pages/admin/DepartmentsPage';
-import { CategoriesPage } from './pages/admin/CategoriesPage';
-import { ReportsAnalyticsPage } from './pages/admin/ReportsAnalyticsPage';
-import { FeedbackManagementPage } from './pages/admin/FeedbackManagementPage';
-import { ContactMessagesPage } from './pages/admin/ContactMessagesPage';
-import { RecycleBinPage } from './pages/admin/RecycleBinPage';
-import { ActivityLogsPage } from './pages/admin/ActivityLogsPage';
-import { SystemSettingsPage } from './pages/admin/SystemSettingsPage';
+import type { NavItem } from './layouts/DashboardLayout';
+import type { AuthMode } from './pages/AuthPage';
+
+const DashboardLayout = lazy(() =>
+  import('./layouts/DashboardLayout').then((m) => ({ default: m.DashboardLayout }))
+);
+const AuthPage = lazy(() =>
+  import('./pages/AuthPage').then((m) => ({ default: m.AuthPage }))
+);
+const AboutPage = lazy(() =>
+  import('./pages/public/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const HowItWorksPage = lazy(() =>
+  import('./pages/public/HowItWorksPage').then((m) => ({ default: m.HowItWorksPage }))
+);
+const PublicDepartmentsPage = lazy(() =>
+  import('./pages/public/DepartmentsPage').then((m) => ({ default: m.DepartmentsPage }))
+);
+const ContactPage = lazy(() =>
+  import('./pages/public/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
+const FaqPage = lazy(() =>
+  import('./pages/public/FaqPage').then((m) => ({ default: m.FaqPage }))
+);
+const GuidelinesPage = lazy(() =>
+  import('./pages/public/GuidelinesPage').then((m) => ({ default: m.GuidelinesPage }))
+);
+const SupportPage = lazy(() =>
+  import('./pages/public/SupportPage').then((m) => ({ default: m.SupportPage }))
+);
+const PrivacyPolicyPage = lazy(() =>
+  import('./pages/public/LegalPages').then((m) => ({ default: m.PrivacyPolicyPage }))
+);
+const TermsPage = lazy(() =>
+  import('./pages/public/LegalPages').then((m) => ({ default: m.TermsPage }))
+);
+const ProfileView = lazy(() =>
+  import('./components/common/ProfileView').then((m) => ({ default: m.ProfileView }))
+);
+const NotificationsPage = lazy(() =>
+  import('./components/common/NotificationsPage').then((m) => ({ default: m.NotificationsPage }))
+);
+const StudentDashboard = lazy(() =>
+  import('./pages/student/StudentDashboard').then((m) => ({ default: m.StudentDashboard }))
+);
+const SubmitComplaintPage = lazy(() =>
+  import('./pages/student/SubmitComplaintPage').then((m) => ({ default: m.SubmitComplaintPage }))
+);
+const MyComplaintsPage = lazy(() =>
+  import('./pages/student/MyComplaintsPage').then((m) => ({ default: m.MyComplaintsPage }))
+);
+const ComplaintDetailPage = lazy(() =>
+  import('./pages/student/ComplaintDetailPage').then((m) => ({ default: m.ComplaintDetailPage }))
+);
+const AdminDashboard = lazy(() =>
+  import('./pages/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
+);
+const AdminComplaintsPage = lazy(() =>
+  import('./pages/admin/AdminComplaintsPage').then((m) => ({ default: m.AdminComplaintsPage }))
+);
+const StudentManagementPage = lazy(() =>
+  import('./pages/admin/StudentManagementPage').then((m) => ({ default: m.StudentManagementPage }))
+);
+const AdminManagementPage = lazy(() =>
+  import('./pages/admin/AdminManagementPage').then((m) => ({ default: m.AdminManagementPage }))
+);
+const DepartmentsPage = lazy(() =>
+  import('./pages/admin/DepartmentsPage').then((m) => ({ default: m.DepartmentsPage }))
+);
+const CategoriesPage = lazy(() =>
+  import('./pages/admin/CategoriesPage').then((m) => ({ default: m.CategoriesPage }))
+);
+const ReportsAnalyticsPage = lazy(() =>
+  import('./pages/admin/ReportsAnalyticsPage').then((m) => ({ default: m.ReportsAnalyticsPage }))
+);
+const FeedbackManagementPage = lazy(() =>
+  import('./pages/admin/FeedbackManagementPage').then((m) => ({ default: m.FeedbackManagementPage }))
+);
+const ContactMessagesPage = lazy(() =>
+  import('./pages/admin/ContactMessagesPage').then((m) => ({ default: m.ContactMessagesPage }))
+);
+const RecycleBinPage = lazy(() =>
+  import('./pages/admin/RecycleBinPage').then((m) => ({ default: m.RecycleBinPage }))
+);
+const ActivityLogsPage = lazy(() =>
+  import('./pages/admin/ActivityLogsPage').then((m) => ({ default: m.ActivityLogsPage }))
+);
+const SystemSettingsPage = lazy(() =>
+  import('./pages/admin/SystemSettingsPage').then((m) => ({ default: m.SystemSettingsPage }))
+);
+
+function RouteLoadingFallback({ fullScreen = false }: { fullScreen?: boolean }) {
+  return (
+    <div
+      className={`${
+        fullScreen ? 'min-h-screen bg-[#FAF8F5]' : 'min-h-[45vh]'
+      } flex items-center justify-center p-6`}
+    >
+      <div className="text-center space-y-3">
+        <div className="w-8 h-8 border-2 border-[#702333] border-t-transparent rounded-full animate-spin mx-auto" />
+        <p className="text-xs font-medium text-[#716B68]">
+          Loading KUST University Portal…
+        </p>
+      </div>
+    </div>
+  );
+}
 import {
   PUBLIC_DEFAULT_CATEGORIES,
   PUBLIC_DEFAULT_DEPARTMENTS,
@@ -267,26 +346,29 @@ function AuthenticatedShell({
   };
 
   return (
-    <DashboardLayout
-      navItems={navItems}
-      activeRoute={route === 'complaint_detail' ? 'complaints' : route}
-      onNavigate={(id) => {
-        setRoute(id);
-        if (id !== 'complaint_detail') setSelectedStudentComplaintId(null);
-      }}
-      breadcrumb={breadcrumb}
-      notifications={notifications}
-      onOpenComplaintFromNotification={openComplaintFromNotification}
-      onOpenPublicSite={onOpenPublicSite}
-    >
-      {settings?.maintenanceMode && (
-        <div className="mb-5 rounded-2xl border border-[#D4AF7F]/35 bg-[#D4AF7F]/12 px-4 py-3 text-xs text-[#6A4A22] flex items-center gap-2.5">
-          <AlertTriangle className="w-4 h-4 shrink-0 text-[#8C6535]" />
-          <span>
-            Maintenance Notice: KUST University IT is performing scheduled maintenance. Core complaint services remain operational.
-          </span>
-        </div>
-      )}
+    <Suspense fallback={<RouteLoadingFallback fullScreen />}>
+      <DashboardLayout
+        navItems={navItems}
+        activeRoute={route === 'complaint_detail' ? 'complaints' : route}
+        onNavigate={(id) => {
+          setRoute(id);
+          if (id !== 'complaint_detail') setSelectedStudentComplaintId(null);
+        }}
+        breadcrumb={breadcrumb}
+        notifications={notifications}
+        onOpenComplaintFromNotification={openComplaintFromNotification}
+        onOpenPublicSite={onOpenPublicSite}
+      >
+        {settings?.maintenanceMode && (
+          <div className="mb-5 rounded-2xl border border-[#D4AF7F]/35 bg-[#D4AF7F]/12 px-4 py-3 text-xs text-[#6A4A22] flex items-center gap-2.5">
+            <AlertTriangle className="w-4 h-4 shrink-0 text-[#8C6535]" />
+            <span>
+              Maintenance Notice: KUST University IT is performing scheduled maintenance. Core complaint services remain operational.
+            </span>
+          </div>
+        )}
+
+        <Suspense fallback={<RouteLoadingFallback />}>
 
       {/* Student Routes */}
       {!isAdmin && route === 'student_dashboard' && (
@@ -419,8 +501,10 @@ function AuthenticatedShell({
         />
       )}
 
-      {route === 'profile' && <ProfileView departments={departments} />}
-    </DashboardLayout>
+        {route === 'profile' && <ProfileView departments={departments} />}
+        </Suspense>
+      </DashboardLayout>
+    </Suspense>
   );
 }
 
@@ -462,14 +546,16 @@ function AppContent() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  const needsPublicDirectory = !firebaseUser || !profile || browsingPublicSite;
   useEffect(() => {
+    if (!needsPublicDirectory) return;
     const unsubDepts = subscribePublicDepartments(setPublicDepartments);
     const unsubCats = subscribePublicCategories(setPublicCategories);
     return () => {
       unsubDepts();
       unsubCats();
     };
-  }, []);
+  }, [needsPublicDirectory]);
 
   // Automatically redirect signed-in users straight to their role dashboard on login/signup
   useEffect(() => {
@@ -522,22 +608,26 @@ function AppContent() {
   // Safe recovery screen when Auth account exists but Firestore profile failed to create
   if (firebaseUser && profileSyncError && !profile) {
     return (
-      <AuthPage
-        initialMode="login"
-        departments={mergedPublicDepartments}
-        onBackHome={() => navigate('/')}
-      />
+      <Suspense fallback={<RouteLoadingFallback fullScreen />}>
+        <AuthPage
+          initialMode="login"
+          departments={mergedPublicDepartments}
+          onBackHome={() => navigate('/')}
+        />
+      </Suspense>
     );
   }
 
   // Google Sign-In or legacy students without Student ID & Department must complete student info before accessing dashboard
   if (firebaseUser && profile && !isStudentProfileComplete(profile)) {
     return (
-      <AuthPage
-        initialMode="complete_profile"
-        departments={mergedPublicDepartments}
-        onBackHome={() => navigate('/')}
-      />
+      <Suspense fallback={<RouteLoadingFallback fullScreen />}>
+        <AuthPage
+          initialMode="complete_profile"
+          departments={mergedPublicDepartments}
+          onBackHome={() => navigate('/')}
+        />
+      </Suspense>
     );
   }
 
@@ -568,14 +658,16 @@ function AppContent() {
         ? 'forgot'
         : 'login';
     return (
-      <AuthPage
-        initialMode={mode}
-        departments={mergedPublicDepartments}
-        onBackHome={() => {
-          setRequestedStudentRoute(null);
-          navigate('/');
-        }}
-      />
+      <Suspense fallback={<RouteLoadingFallback fullScreen />}>
+        <AuthPage
+          initialMode={mode}
+          departments={mergedPublicDepartments}
+          onBackHome={() => {
+            setRequestedStudentRoute(null);
+            navigate('/');
+          }}
+        />
+      </Suspense>
     );
   }
 
@@ -657,7 +749,9 @@ function AppContent() {
       isAuthenticated={Boolean(firebaseUser && profile)}
       onOpenDashboard={() => setBrowsingPublicSite(false)}
     >
-      {renderPublicPage()}
+      <Suspense fallback={<RouteLoadingFallback />}>
+        {renderPublicPage()}
+      </Suspense>
     </PublicLayout>
   );
 }

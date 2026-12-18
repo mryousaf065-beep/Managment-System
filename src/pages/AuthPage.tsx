@@ -77,8 +77,11 @@ export function formatAuthError(err: unknown): string {
   if (combined.includes('auth/popup-closed-by-user')) {
     return 'Google sign-in popup was closed before completion.';
   }
+  if (combined.includes('auth/unauthorized-domain')) {
+    return 'This website domain is not authorized for Google Sign-In. Please contact the KUST Portal administrator to allowlist this domain in Firebase Authentication.';
+  }
   if (combined.includes('auth/popup-blocked')) {
-    return 'Google sign-in popup was blocked by your browser. Allow popups for this site and try again.';
+    return 'Google sign-in popup was blocked and redirect could not complete in this browser context. Please allow popups for this site or open the portal in a full browser tab.';
   }
   if (combined.includes('auth/too-many-requests')) {
     return 'Too many attempts. Please wait a few minutes before trying again.';
@@ -139,6 +142,8 @@ export function AuthPage({
     firebaseUser,
     profile,
     profileSyncError,
+    authRedirectError,
+    clearAuthRedirectError,
     signInWithGoogle,
     loginWithEmail,
     signupWithEmail,
@@ -187,12 +192,23 @@ export function AuthPage({
     if (!video || authVideoError || prefersReducedMotion || !isDesktopViewport) return;
     video.defaultMuted = true;
     video.muted = true;
-    const playPromise = video.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {
-        // Fallback poster image handles environments where autoplay is restricted
-      });
-    }
+
+    const syncPlayback = () => {
+      if (document.hidden) {
+        video.pause();
+        return;
+      }
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // Fallback poster image handles environments where autoplay is restricted
+        });
+      }
+    };
+
+    document.addEventListener('visibilitychange', syncPlayback);
+    syncPlayback();
+    return () => document.removeEventListener('visibilitychange', syncPlayback);
   }, [authVideoError, prefersReducedMotion, isDesktopViewport]);
 
   useEffect(() => {
@@ -215,16 +231,28 @@ export function AuthPage({
     [department, departmentOptions]
   );
 
+  useEffect(() => {
+    if (!authRedirectError) return;
+    setError(formatAuthError(authRedirectError));
+    clearAuthRedirectError();
+  }, [authRedirectError, clearAuthRedirectError]);
+
   const handleGoogleAuth = async () => {
     setError('');
     setNotice('');
     setLoading(true);
+    let redirecting = false;
     try {
-      await signInWithGoogle();
+      const outcome = await signInWithGoogle();
+      if (outcome === 'redirect') {
+        redirecting = true;
+      }
     } catch (err) {
       setError(formatAuthError(err));
     } finally {
-      setLoading(false);
+      if (!redirecting) {
+        setLoading(false);
+      }
     }
   };
 

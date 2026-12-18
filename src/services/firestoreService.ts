@@ -31,17 +31,7 @@ import {
   validateComplaintInput,
   VALIDATION_LIMITS,
 } from '../lib/validation';
-import {
-  deleteStorageFile,
-  type UploadProgressSummary,
-} from './storageService';
-import {
-  uploadComplaintAttachments,
-  cleanupUploadedAttachments,
-  getComplaintAttachmentSignedUrl,
-  deleteComplaintAttachmentFile,
-  isSupabaseAttachment,
-} from './complaintAttachmentService';
+import type { UploadProgressSummary } from './storageService';
 import {
   STUDENT_ID_DEPARTMENT_CONFIGS,
   normalizeStudentId,
@@ -1037,18 +1027,6 @@ export async function saveSystemSettings(actor: UserProfile, settings: Omit<Syst
 }
 
 // ==========================================
-// SUPABASE STORAGE UPLOADS & SIGNED URLS (RE-EXPORTED)
-// ==========================================
-
-export {
-  deleteStorageFile,
-  uploadComplaintAttachments,
-  getComplaintAttachmentSignedUrl,
-  deleteComplaintAttachmentFile,
-  isSupabaseAttachment,
-};
-
-// ==========================================
 // COMPLAINT SUBMISSION, TRACKING & MANAGEMENT
 // ==========================================
 
@@ -1108,6 +1086,7 @@ export async function submitComplaint(params: {
   let uploadedAttachments: ComplaintAttachment[] = [];
   if (params.files.length > 0) {
     params.onStageChange?.('uploading');
+    const { uploadComplaintAttachments } = await import('./complaintAttachmentService');
     uploadedAttachments = await uploadComplaintAttachments(
       params.student.uid,
       complaintId,
@@ -1237,11 +1216,12 @@ export async function submitComplaint(params: {
       return generatedTrackingId;
     });
   } catch (err) {
-    // Clean up orphaned files from Firebase Storage if saving to Firestore failed
+    // Clean up orphaned files from Supabase Storage if saving to Firestore failed
     if (uploadedAttachments.length > 0) {
       console.warn(
         `[Submission Rollback] Firestore transaction failed for ${complaintId}. Cleaning up ${uploadedAttachments.length} uploaded file(s).`
       );
+      const { cleanupUploadedAttachments } = await import('./complaintAttachmentService');
       await cleanupUploadedAttachments(uploadedAttachments);
     }
     handleFirestoreError(err, OperationType.CREATE, `complaints/${complaintId}`);
@@ -1633,13 +1613,17 @@ export async function deleteComplaintAttachmentByAdmin(
   }
 
   // Delete underlying file from Supabase Storage after Firestore reference removal succeeds
+  const { deleteComplaintAttachmentFile } = await import('./complaintAttachmentService');
   await deleteComplaintAttachmentFile(targetAttachment);
   return remaining;
 }
 
 export async function permanentlyDeleteComplaint(admin: UserProfile, complaint: Complaint) {
   // Clean up attachments in Supabase Storage if any
-  await cleanupUploadedAttachments(complaint.attachments);
+  if (complaint.attachments.length > 0) {
+    const { cleanupUploadedAttachments } = await import('./complaintAttachmentService');
+    await cleanupUploadedAttachments(complaint.attachments);
+  }
 
   const batch = writeBatch(db);
   batch.delete(doc(db, 'complaints', complaint.complaintId));

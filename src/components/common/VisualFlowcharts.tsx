@@ -178,7 +178,11 @@ const FLOWCHARTS: Record<
   },
 };
 
-export function VisualFlowcharts({ defaultTab = 'lifecycle' }: { defaultTab?: FlowchartTab }) {
+export const VisualFlowcharts = React.memo(function VisualFlowcharts({
+  defaultTab = 'lifecycle',
+}: {
+  defaultTab?: FlowchartTab;
+}) {
   const prefersReducedMotion = useReducedMotion();
   const [activeTab, setActiveTab] = useState<FlowchartTab>(defaultTab);
   const [selectedStepIdx, setSelectedStepIdx] = useState<number>(0);
@@ -318,7 +322,7 @@ export function VisualFlowcharts({ defaultTab = 'lifecycle' }: { defaultTab?: Fl
       </div>
     </div>
   );
-}
+});
 
 const ORDERED_PIPELINE: ComplaintStatus[] = ['pending', 'under_review', 'in_progress', 'resolved'];
 

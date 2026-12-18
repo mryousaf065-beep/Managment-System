@@ -82,5 +82,46 @@ export default defineConfig(() => {
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
+    build: {
+      modulePreload: {
+        resolveDependencies(_filename, deps) {
+          return deps.filter(
+            (dep) =>
+              !dep.includes('charts-vendor') &&
+              !dep.includes('supabase-vendor') &&
+              !dep.includes('jspdf') &&
+              !dep.includes('html2canvas') &&
+              !dep.includes('purify')
+          );
+        },
+      },
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return;
+            if (
+              /\/node_modules\/(react|react-dom|scheduler|use-sync-external-store)\//.test(id)
+            ) {
+              return 'react-vendor';
+            }
+            if (id.includes('firebase') || id.includes('@firebase')) {
+              return 'firebase-vendor';
+            }
+            if (id.includes('framer-motion')) {
+              return 'motion-vendor';
+            }
+            if (id.includes('recharts') || id.includes('/d3-')) {
+              return 'charts-vendor';
+            }
+            if (id.includes('@supabase')) {
+              return 'supabase-vendor';
+            }
+            if (id.includes('lucide-react')) {
+              return 'icons-vendor';
+            }
+          },
+        },
+      },
+    },
   };
 });
