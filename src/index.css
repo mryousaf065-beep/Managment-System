@@ -6,23 +6,33 @@
     --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-    --kust-bg: #F4EBDD;
-    --kust-primary: #641E32;
-    --kust-primary-hover: #4E1626;
-    --kust-primary-soft: #7C2840;
+    --kust-primary: #702333;
+    --kust-primary-deep: #481421;
+    --kust-primary-secondary: #8C3549;
+    --kust-white: #FFFFFF;
+    --kust-bg: #FAF8F5;
+    --kust-cream: #F3EBDD;
+    --kust-text: #292929;
+    --kust-text-secondary: #716B68;
+    --kust-border: #E9DED6;
+
+    /* Legacy variable aliases for dashboard & auth compatibility */
+    --kust-primary-hover: #481421;
+    --kust-primary-soft: #8C3549;
     --kust-gold: #D4AF7F;
     --kust-gold-deep: #8C6535;
     --kust-card: #FFFFFF;
-    --kust-heading: #451322;
-    --kust-text: #30252A;
-    --kust-text-muted: #5E4D54;
-    --kust-text-subtle: #6E5B63;
+    --kust-heading: #481421;
+    --kust-text-muted: #716B68;
+    --kust-text-subtle: #716B68;
   }
 
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     color-scheme: light;
+    background-color: var(--kust-bg);
+    color: var(--kust-text);
   }
 
   h1, h2, h3, h4, .font-display {
@@ -42,59 +52,61 @@
   text-wrap: balance;
 }
 
-/* Royal Academic 3D Glass Surfaces */
+/* Editorial 3D-inspired White Card Surface */
 .royal-glass {
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(212, 175, 127, 0.36);
+  background: #FFFFFF;
+  border: 1px solid #E9DED6;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 14px 34px -14px rgba(69, 19, 34, 0.14),
-    0 4px 10px -3px rgba(48, 37, 42, 0.05);
-  transition: box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1), border-color 220ms ease;
+    0 12px 30px -14px rgba(72, 20, 33, 0.12),
+    0 3px 10px -3px rgba(41, 41, 41, 0.05);
+  transition:
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 240ms ease;
 }
 
 .royal-glass-subtle {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(212, 175, 127, 0.32);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 6px 18px -12px rgba(69, 19, 34, 0.12);
+  background: #FAF8F5;
+  border: 1px solid #E9DED6;
+  box-shadow: 0 4px 14px -8px rgba(72, 20, 33, 0.08);
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease;
 }
 
+/* Deep Burgundy Architectural Panel */
 .emerald-panel {
-  background: linear-gradient(135deg, #641E32 0%, #451322 58%, #2E0B15 100%);
-  border: 1px solid rgba(212, 175, 127, 0.36);
+  background: linear-gradient(145deg, #702333 0%, #481421 70%, #3A0F1A 100%);
+  border: 1px solid rgba(243, 235, 221, 0.22);
   box-shadow:
-    inset 0 1px 0 rgba(212, 175, 127, 0.28),
-    0 22px 46px -18px rgba(69, 19, 34, 0.48);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 24px 48px -20px rgba(72, 20, 33, 0.45);
 }
 
 /* Subtle architectural grid texture */
 .academic-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(100, 30, 50, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(100, 30, 50, 0.045) 1px, transparent 1px);
-  background-size: 44px 44px;
+    linear-gradient(to right, rgba(112, 35, 51, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(112, 35, 51, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
-/* Shared Royal Academic form control focus ring */
+/* Shared KUST Portal form control focus ring */
 .royal-input {
-  border-color: rgba(100, 30, 50, 0.2);
+  border-color: #E9DED6;
   background-color: #FFFFFF;
-  color: #30252A;
+  color: #292929;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
 }
 
 .royal-input:focus {
   outline: none;
-  border-color: #641E32;
-  box-shadow: 0 0 0 3px rgba(100, 30, 50, 0.15);
+  border-color: #702333;
+  box-shadow: 0 0 0 3px rgba(112, 35, 51, 0.14);
 }
 
-/* 3D Perspective Helper */
+/* 3D Perspective Helpers */
 .perspective-1200 {
   perspective: 1200px;
 }
@@ -103,9 +115,29 @@
   transform-style: preserve-3d;
 }
 
+/* Smooth FAQ CSS Grid Accordion */
+.accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.accordion-panel[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+
+.accordion-inner {
+  overflow: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .royal-glass,
+  .royal-glass-subtle,
+  .accordion-panel {
+    transition: none;
   }
   .motion-safe-float {
     animation: none !important;

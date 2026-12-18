@@ -15,6 +15,7 @@ import {
   UserPlus,
   Building2,
 } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
 import type { ComplaintStatus, ComplaintUpdate } from '../../types';
 import { StatusIndicator } from './StatusBadge';
 
@@ -178,20 +179,31 @@ const FLOWCHARTS: Record<
 };
 
 export function VisualFlowcharts({ defaultTab = 'lifecycle' }: { defaultTab?: FlowchartTab }) {
+  const prefersReducedMotion = useReducedMotion();
   const [activeTab, setActiveTab] = useState<FlowchartTab>(defaultTab);
+  const [selectedStepIdx, setSelectedStepIdx] = useState<number>(0);
   const current = FLOWCHARTS[activeTab];
 
+  const handleTabChange = (tab: FlowchartTab) => {
+    setActiveTab(tab);
+    setSelectedStepIdx(0);
+  };
+
+  const progressRatio = (selectedStepIdx + 1) / current.steps.length;
+  const gridColsClass =
+    current.steps.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-5';
+
   return (
-    <div className="royal-glass rounded-2xl p-5 sm:p-6 space-y-5">
+    <div className="royal-glass rounded-2xl p-5 sm:p-7 space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <h3 className="text-lg font-bold font-display text-[#451322]">
+          <h3 className="text-lg font-bold font-display text-[#481421]">
             {current.heading}
           </h3>
-          <p className="text-sm text-[#5E4D54] mt-0.5">{current.summary}</p>
+          <p className="text-sm text-[#716B68] mt-0.5">{current.summary}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#F4EBDD] border border-[#641E32]/12 self-start">
+        <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#FAF8F5] border border-[#E9DED6] self-start">
           {(
             [
               { id: 'lifecycle', label: 'Complaint Lifecycle' },
@@ -203,11 +215,11 @@ export function VisualFlowcharts({ defaultTab = 'lifecycle' }: { defaultTab?: Fl
             <button
               key={tab.id}
               type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+              onClick={() => handleTabChange(tab.id)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                 activeTab === tab.id
-                  ? 'bg-[#641E32] text-[#FFFFFF] shadow-xs'
-                  : 'text-[#5E4D54] hover:text-[#30252A]'
+                  ? 'bg-[#702333] text-[#FFFFFF] shadow-xs'
+                  : 'text-[#716B68] hover:text-[#292929]'
               }`}
             >
               {tab.label}
@@ -216,38 +228,91 @@ export function VisualFlowcharts({ defaultTab = 'lifecycle' }: { defaultTab?: Fl
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 items-stretch">
+      {/* Interactive Progress Interface Track */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between text-xs text-[#716B68]">
+          <span className="font-medium">
+            Active Checkpoint:{' '}
+            <strong className="text-[#481421]">
+              {current.steps[selectedStepIdx]?.title}
+            </strong>
+          </span>
+          <span className="font-mono font-semibold text-[#702333] tabular-nums">
+            Stage {selectedStepIdx + 1} of {current.steps.length}
+          </span>
+        </div>
+        <div className="h-1.5 w-full rounded-full bg-[#F3EBDD] overflow-hidden">
+          <motion.div
+            className="h-full rounded-full bg-[#702333] origin-left"
+            initial={false}
+            animate={{ scaleX: progressRatio }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.35, ease: [0.16, 1, 0.3, 1] }}
+          />
+        </div>
+      </div>
+
+      <div className={`grid grid-cols-1 md:grid-cols-2 ${gridColsClass} gap-3 items-stretch`}>
         {current.steps.map((s, idx) => {
           const Icon = s.Icon;
           const isLast = idx === current.steps.length - 1;
+          const isSelected = idx === selectedStepIdx;
+          const isPassed = idx <= selectedStepIdx;
           return (
-            <div key={s.step} className="relative flex flex-col lg:flex-row items-stretch gap-2">
-              <div className="flex-1 rounded-xl border border-[#641E32]/12 bg-[#F4EBDD]/55 p-4 flex flex-col justify-between gap-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-bold text-[#641E32] tabular-nums">
+            <motion.div
+              key={`${activeTab}-${s.step}`}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.28, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
+              className="relative flex flex-col lg:flex-row items-stretch gap-2"
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedStepIdx(idx)}
+                className={`flex-1 text-left rounded-xl border p-4 flex flex-col justify-between gap-3 transition-all duration-200 ${
+                  isSelected
+                    ? 'border-[#702333] bg-[#FFFFFF] shadow-md -translate-y-0.5'
+                    : isPassed
+                    ? 'border-[#702333]/30 bg-[#FAF8F5] hover:border-[#702333]/50 hover:bg-[#FFFFFF]'
+                    : 'border-[#E9DED6] bg-[#FAF8F5]/75 hover:border-[#702333]/35 hover:bg-[#FFFFFF]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 w-full">
+                  <span
+                    className={`font-mono text-xs font-bold tabular-nums ${
+                      isSelected ? 'text-[#702333]' : 'text-[#8C3549]'
+                    }`}
+                  >
                     {s.step}
                   </span>
-                  <Icon className="w-4 h-4 text-[#641E32]/75" />
+                  <div
+                    className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${
+                      isSelected
+                        ? 'bg-[#702333] text-[#FFFFFF]'
+                        : 'bg-[#F3EBDD] text-[#702333]'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                  </div>
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-[#451322]">
+                  <h4 className="text-sm font-bold text-[#481421]">
                     {s.title}
                   </h4>
-                  <p className="text-xs text-[#5E4D54] mt-1 leading-relaxed">
+                  <p className="text-xs text-[#716B68] mt-1 leading-relaxed">
                     {s.detail}
                   </p>
                 </div>
-                <p className="text-[11px] font-medium text-[#6E5B63] pt-2 border-t border-[#641E32]/10">
+                <p className="text-[11px] font-medium text-[#716B68] pt-2 border-t border-[#E9DED6] w-full">
                   {s.actor}
                 </p>
-              </div>
+              </button>
               {!isLast && (
-                <div className="flex items-center justify-center text-[#8C6535] py-1 lg:py-0">
+                <div className="flex items-center justify-center text-[#8C3549]/70 py-1 lg:py-0">
                   <ArrowRight className="w-4 h-4 hidden lg:block" />
                   <ArrowDown className="w-4 h-4 lg:hidden" />
                 </div>
               )}
-            </div>
+            </motion.div>
           );
         })}
       </div>
@@ -270,9 +335,9 @@ export function ComplaintStatusTimeline({
   return (
     <div className="space-y-6">
       {/* Horizontal Stage Progress */}
-      <div className="rounded-xl border border-[#641E32]/12 bg-[#F4EBDD]/55 p-4">
+      <div className="rounded-xl border border-[#E9DED6] bg-[#FAF8F5] p-4">
         <div className="flex items-center justify-between gap-2 mb-3">
-          <span className="text-xs font-semibold text-[#30252A]">
+          <span className="text-xs font-semibold text-[#292929]">
             Status Progression
           </span>
           <StatusIndicator status={currentStatus} />
@@ -288,17 +353,17 @@ export function ComplaintStatusTimeline({
                     isRejected
                       ? 'bg-red-200'
                       : reached
-                      ? 'bg-[#641E32]'
-                      : 'bg-[#641E32]/15'
+                      ? 'bg-[#702333]'
+                      : 'bg-[#E9DED6]'
                   }`}
                 />
                 <p
                   className={`text-xs font-medium capitalize ${
                     active
-                      ? 'text-[#641E32] font-bold'
+                      ? 'text-[#702333] font-bold'
                       : reached
-                      ? 'text-[#30252A]'
-                      : 'text-[#6E5B63]'
+                      ? 'text-[#292929]'
+                      : 'text-[#716B68]'
                   }`}
                 >
                   {stage.replace('_', ' ')}
@@ -311,11 +376,11 @@ export function ComplaintStatusTimeline({
 
       {/* Chronological Update Log */}
       <div className="space-y-3">
-        <h4 className="text-sm font-bold font-display text-[#451322]">
+        <h4 className="text-sm font-bold font-display text-[#481421]">
           Audit & Status History
         </h4>
         {updates.length === 0 ? (
-          <p className="text-sm text-[#6E5B63]">
+          <p className="text-sm text-[#716B68]">
             No status history entries recorded yet.
           </p>
         ) : (
@@ -323,30 +388,30 @@ export function ComplaintStatusTimeline({
             {updates.map((upd) => (
               <div
                 key={upd.id}
-                className="rounded-xl border border-[#641E32]/12 bg-white/80 p-3.5 space-y-1.5"
+                className="rounded-xl border border-[#E9DED6] bg-[#FFFFFF] p-3.5 space-y-1.5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs">
                     <StatusIndicator status={upd.newStatus} />
-                    <span className="text-[#C7B2A8]">·</span>
-                    <span className="font-semibold text-[#30252A]">
+                    <span className="text-[#E9DED6]">·</span>
+                    <span className="font-semibold text-[#292929]">
                       {upd.updatedByName}
                     </span>
                     {upd.visibility === 'internal' && (
                       <>
-                        <span className="text-[#C7B2A8]">·</span>
-                        <span className="text-[#8C6535] font-semibold">
+                        <span className="text-[#E9DED6]">·</span>
+                        <span className="text-[#702333] font-semibold">
                           Internal Admin Note
                         </span>
                       </>
                     )}
                   </div>
-                  <span className="text-xs text-[#6E5B63] font-mono tabular-nums">
+                  <span className="text-xs text-[#716B68] font-mono tabular-nums">
                     {upd.createdAt ? upd.createdAt.toLocaleString() : 'Just now'}
                   </span>
                 </div>
                 {upd.remarks && (
-                  <p className="text-sm text-[#3D2D33] leading-relaxed">
+                  <p className="text-sm text-[#292929] leading-relaxed">
                     {upd.remarks}
                   </p>
                 )}

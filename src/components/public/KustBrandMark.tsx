@@ -11,12 +11,12 @@ export function KustBrandMark({ className = 'w-9 h-9' }: { className?: string })
     >
       <defs>
         <linearGradient id="kustBurgundyGrad" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#7A253D" />
-          <stop offset="100%" stopColor="#451322" />
+          <stop offset="0%" stopColor="#8C3549" />
+          <stop offset="100%" stopColor="#481421" />
         </linearGradient>
         <linearGradient id="kustGoldGrad" x1="10" y1="6" x2="34" y2="38" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#E5C79C" />
-          <stop offset="100%" stopColor="#B8915E" />
+          <stop offset="0%" stopColor="#F3EBDD" />
+          <stop offset="100%" stopColor="#D4AF7F" />
         </linearGradient>
       </defs>
       <rect width="44" height="44" rx="11" fill="url(#kustBurgundyGrad)" />
@@ -25,12 +25,12 @@ export function KustBrandMark({ className = 'w-9 h-9' }: { className?: string })
         d="M22 7.5L34 13V22.2C34 29.4 28.8 34.9 22 36.8C15.2 34.9 10 29.4 10 22.2V13L22 7.5Z"
         stroke="url(#kustGoldGrad)"
         strokeWidth="1.65"
-        fill="#641E32"
+        fill="#702333"
         fillOpacity="0.45"
       />
       <path
         d="M17.2 16.5V27.5M17.2 22L23.6 16.5M20 19.7L24.8 27.5"
-        stroke="#F4EBDD"
+        stroke="#FFFFFF"
         strokeWidth="2.15"
         strokeLinecap="round"
         strokeLinejoin="round"

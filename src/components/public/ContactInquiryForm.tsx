@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Send, CheckCircle2, AlertCircle } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { submitContactMessage } from '../../services/firestoreService';
 import { useToast } from '../../context/ToastContext';
 import { isValidEmail } from '../../lib/validation';
@@ -11,6 +12,7 @@ export function ContactInquiryForm({
   heading?: string;
   subtitle?: string;
 }) {
+  const prefersReducedMotion = useReducedMotion();
   const { showToast } = useToast();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -68,12 +70,12 @@ export function ContactInquiryForm({
           <CheckCircle2 className="w-6 h-6" />
         </div>
         <div className="space-y-2 max-w-md mx-auto">
-          <h3 className="text-xl font-bold font-display text-[#451322]">
+          <h3 className="text-xl font-bold font-display text-[#481421]">
             Message Delivered to KUST Support
           </h3>
-          <p className="text-sm text-[#5E4D54] leading-relaxed">
+          <p className="text-sm text-[#716B68] leading-relaxed">
             Your inquiry has been logged for administrative review. Reference ID:{' '}
-            <span className="font-mono font-semibold text-[#641E32]">
+            <span className="font-mono font-semibold text-[#702333]">
               {submittedId}
             </span>
           </p>
@@ -82,7 +84,7 @@ export function ContactInquiryForm({
           <button
             type="button"
             onClick={() => setSubmittedId(null)}
-            className="px-4 py-2 rounded-xl border border-[#641E32]/20 text-xs font-semibold text-[#30252A] hover:bg-[#F4EBDD]"
+            className="px-4 py-2 rounded-xl border border-[#E9DED6] text-xs font-semibold text-[#292929] hover:bg-[#FAF8F5] hover:border-[#702333]/35 transition-colors"
           >
             Send Another Message
           </button>
@@ -94,10 +96,10 @@ export function ContactInquiryForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       <div>
-        <h3 className="text-lg font-bold font-display text-[#451322]">
+        <h3 className="text-lg font-bold font-display text-[#481421]">
           {heading}
         </h3>
-        <p className="text-xs text-[#6E5B63] mt-1">{subtitle}</p>
+        <p className="text-xs text-[#716B68] mt-1">{subtitle}</p>
       </div>
 
       {error && (
@@ -107,9 +109,15 @@ export function ContactInquiryForm({
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.3 }}
+        className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+      >
         <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-[#30252A]">
+          <label className="block text-xs font-semibold text-[#292929]">
             Full Name
           </label>
           <input
@@ -124,7 +132,7 @@ export function ContactInquiryForm({
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-[#30252A]">
+          <label className="block text-xs font-semibold text-[#292929]">
             Email Address
           </label>
           <input
@@ -137,10 +145,16 @@ export function ContactInquiryForm({
             className="w-full rounded-xl border px-3.5 py-2.5 text-sm royal-input"
           />
         </div>
-      </div>
+      </motion.div>
 
-      <div className="space-y-1.5">
-        <label className="block text-xs font-semibold text-[#30252A]">
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.3, delay: 0.05 }}
+        className="space-y-1.5"
+      >
+        <label className="block text-xs font-semibold text-[#292929]">
           Subject
         </label>
         <input
@@ -152,10 +166,16 @@ export function ContactInquiryForm({
           placeholder="Account access inquiry or general portal question"
           className="w-full rounded-xl border px-3.5 py-2.5 text-sm royal-input"
         />
-      </div>
+      </motion.div>
 
-      <div className="space-y-1.5">
-        <label className="block text-xs font-semibold text-[#30252A]">
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.3, delay: 0.1 }}
+        className="space-y-1.5"
+      >
+        <label className="block text-xs font-semibold text-[#292929]">
           Message
         </label>
         <textarea
@@ -167,12 +187,12 @@ export function ContactInquiryForm({
           placeholder="Describe your question or assistance request clearly…"
           className="w-full rounded-xl border px-3.5 py-2.5 text-sm royal-input"
         />
-      </div>
+      </motion.div>
 
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#641E32] text-[#FFFFFF] text-sm font-semibold hover:bg-[#4E1626] transition-colors disabled:opacity-50"
+        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#702333] text-[#FFFFFF] text-sm font-semibold hover:bg-[#481421] hover:-translate-y-0.5 active:translate-y-0 transition-all shadow-xs hover:shadow-md disabled:opacity-50"
       >
         <Send className="w-4 h-4" />
         <span>{submitting ? 'Sending Message…' : 'Send Message'}</span>

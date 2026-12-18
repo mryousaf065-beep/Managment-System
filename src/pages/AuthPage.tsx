@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import {
   ArrowLeft,
   Eye,
@@ -25,8 +26,10 @@ import {
 } from '../lib/studentIdConfig';
 import { SearchableDepartmentSelect } from '../components/common/SearchableDepartmentSelect';
 import { KustBrandMark } from '../components/public/KustBrandMark';
-import { KustCampusImage, Tilt3DCard } from '../components/common/AcademicMotion';
+import { KUST_HERO_CAMPUS_URL, KustCampusImage, Tilt3DCard } from '../components/common/AcademicMotion';
 import type { Department } from '../types';
+
+const AUTH_DIGITAL_UNIVERSE_VIDEO = '/assets/aistudio/KUST_University_3D_animation_ae443e0a_2da555da.mp4';
 
 export type AuthMode = 'login' | 'signup' | 'forgot' | 'complete_profile';
 
@@ -162,6 +165,35 @@ export function AuthPage({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+
+  const prefersReducedMotion = useReducedMotion();
+  const [authVideoError, setAuthVideoError] = useState(false);
+  const [isDesktopViewport, setIsDesktopViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true
+  );
+  const authVideoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const update = () => setIsDesktopViewport(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    const video = authVideoRef.current;
+    if (!video || authVideoError || prefersReducedMotion || !isDesktopViewport) return;
+    video.defaultMuted = true;
+    video.muted = true;
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        // Fallback poster image handles environments where autoplay is restricted
+      });
+    }
+  }, [authVideoError, prefersReducedMotion, isDesktopViewport]);
 
   useEffect(() => {
     setMode(initialMode);
@@ -423,10 +455,27 @@ export function AuthPage({
         <div className="relative z-10 my-auto py-8 space-y-6">
           <Tilt3DCard maxTilt={5}>
             <div className="rounded-2xl p-2 bg-white/8 border border-[#D4AF7F]/25 backdrop-blur-md shadow-2xl">
-              <div className="relative h-60 xl:h-72 rounded-xl overflow-hidden">
-                <KustCampusImage className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#290A13]/85 via-[#290A13]/20 to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
+              <div className="relative h-60 xl:h-72 rounded-xl overflow-hidden bg-[#2E0B15]">
+                {isDesktopViewport && !prefersReducedMotion && !authVideoError ? (
+                  <video
+                    ref={authVideoRef}
+                    src={AUTH_DIGITAL_UNIVERSE_VIDEO}
+                    poster={KUST_HERO_CAMPUS_URL}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    disablePictureInPicture
+                    onError={() => setAuthVideoError(true)}
+                    aria-label="Digital KUST University 3D campus animation"
+                    className="w-full h-full object-cover object-center pointer-events-none"
+                  />
+                ) : (
+                  <KustCampusImage className="w-full h-full object-cover object-center" />
+                )}
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2E0B15]/80 via-[#481421]/15 to-transparent" />
+                <div className="absolute z-10 bottom-4 left-4 right-4 flex items-end justify-between gap-3">
                   <div>
                     <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D4AF7F]">
                       Official University Portal
