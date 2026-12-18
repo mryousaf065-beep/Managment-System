@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Building2,
@@ -22,6 +22,7 @@ import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion
 import {
   AcademicReveal,
   AnimatedCounter,
+  KUST_HERO_CAMPUS_URL,
   KustCampusImage,
   Tilt3DCard,
 } from '../../components/common/AcademicMotion';
@@ -32,6 +33,7 @@ import { VALIDATION_LIMITS } from '../../lib/validation';
 import type { Category, Department } from '../../types';
 import type { PublicRoutePath } from '../../lib/routes';
 
+const HERO_CAMPUS_VIDEO = '/assets/aistudio/University_campus_reveal_3D_anim__856bc5bf_d5e2db8a.mp4';
 const GOVERNANCE_HALL_IMG = '/assets/aistudio/image_1765b5c0.png';
 
 const HOME_HOW_IT_WORKS_STEPS = [
@@ -120,6 +122,21 @@ export function HomePage({
   const prefersReducedMotion = useReducedMotion();
   const [openFaqId, setOpenFaqId] = useState<string>(PUBLIC_FAQS[0].id);
   const [hallImgError, setHallImgError] = useState(false);
+  const [heroVideoError, setHeroVideoError] = useState(false);
+  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!video || heroVideoError) return;
+    video.defaultMuted = true;
+    video.muted = true;
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        // Browser autoplay blocked fallback handled gracefully by poster image
+      });
+    }
+  }, [heroVideoError]);
 
   const { scrollY } = useScroll();
   const heroParallaxY = useTransform(scrollY, [0, 500], [0, prefersReducedMotion ? 0 : 28]);
@@ -212,22 +229,39 @@ export function HomePage({
               className="lg:col-span-6 relative"
             >
               <Tilt3DCard intensity={4} className="rounded-3xl">
-                <div className="relative rounded-3xl overflow-hidden border border-[#641E32]/20 bg-[#641E32] shadow-2xl aspect-[16/10]">
-                  <KustCampusImage
-                    alt="Kohat University of Science and Technology campus"
-                    className="w-full h-full object-cover object-center"
-                  />
-                  {/* Subtle contrast scrim for crisp readability */}
+                <div className="relative rounded-3xl overflow-hidden border border-[#641E32]/20 bg-[#451322] shadow-2xl aspect-[16/10]">
+                  {!heroVideoError ? (
+                    <video
+                      ref={heroVideoRef}
+                      src={HERO_CAMPUS_VIDEO}
+                      poster={KUST_HERO_CAMPUS_URL}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="auto"
+                      disablePictureInPicture
+                      onError={() => setHeroVideoError(true)}
+                      aria-label="Kohat University of Science and Technology campus cinematic reveal"
+                      className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+                    />
+                  ) : (
+                    <KustCampusImage
+                      alt="Kohat University of Science and Technology campus"
+                      className="absolute inset-0 w-full h-full object-cover object-center"
+                    />
+                  )}
+                  {/* Subtle dark burgundy transparent overlay for crisp readability */}
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#290A13]/85 via-[#290A13]/25 to-transparent"
+                    className="pointer-events-none absolute inset-0 bg-[#451322]/20 bg-gradient-to-t from-[#2E0B15]/85 via-[#451322]/30 to-[#451322]/15"
                   />
 
                   {/* Top floating 3D glass architectural plaque */}
                   <motion.div
                     animate={prefersReducedMotion ? undefined : { y: [0, -5, 0] }}
                     transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-                    className="hidden sm:flex absolute top-4 right-4 items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#451322]/90 backdrop-blur-md border border-[#D4AF7F]/45 text-[#FFFFFF] shadow-lg"
+                    className="hidden sm:flex absolute top-4 right-4 z-10 items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#451322]/90 backdrop-blur-md border border-[#D4AF7F]/45 text-[#FFFFFF] shadow-lg"
                   >
                     <ShieldCheck className="w-4 h-4 text-[#D4AF7F] shrink-0" />
                     <div className="text-[11px] leading-tight">
@@ -237,7 +271,7 @@ export function HomePage({
                   </motion.div>
 
                   {/* Bottom architectural campus caption */}
-                  <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                  <div className="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                     <div>
                       <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D4AF7F]">
                         Kohat · Khyber Pakhtunkhwa
