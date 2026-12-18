@@ -17,32 +17,32 @@ export const STATUS_CONFIG: Record<
 > = {
   pending: {
     label: 'Pending',
-    textClass: 'text-[#8F6510] dark:text-[#E5C170]',
-    bgClass: 'bg-[#D6B66B]/18 dark:bg-[#D6B66B]/14 border-[#D6B66B]/45 dark:border-[#D6B66B]/30',
+    textClass: 'text-[#8C6535]',
+    bgClass: 'bg-[#D4AF7F]/20 border-[#D4AF7F]/50',
     Icon: Clock,
   },
   under_review: {
     label: 'Under Review',
-    textClass: 'text-[#1E4B63] dark:text-[#89C2DC]',
-    bgClass: 'bg-[#1E4B63]/10 dark:bg-[#89C2DC]/12 border-[#1E4B63]/25 dark:border-[#89C2DC]/28',
+    textClass: 'text-[#451322]',
+    bgClass: 'bg-[#D4AF7F]/28 border-[#8C6535]/35',
     Icon: Eye,
   },
   in_progress: {
     label: 'In Progress',
-    textClass: 'text-[#123D32] dark:text-[#7AD3B8]',
-    bgClass: 'bg-[#123D32]/10 dark:bg-[#123D32]/45 border-[#123D32]/25 dark:border-[#7AD3B8]/30',
+    textClass: 'text-[#641E32]',
+    bgClass: 'bg-[#641E32]/10 border-[#641E32]/25',
     Icon: Loader2,
   },
   resolved: {
     label: 'Resolved',
-    textClass: 'text-emerald-800 dark:text-emerald-300',
-    bgClass: 'bg-emerald-600/10 dark:bg-emerald-950/55 border-emerald-700/25 dark:border-emerald-700/50',
+    textClass: 'text-emerald-800',
+    bgClass: 'bg-emerald-600/10 border-emerald-700/25',
     Icon: CheckCircle2,
   },
   rejected: {
     label: 'Rejected',
-    textClass: 'text-red-800 dark:text-red-300',
-    bgClass: 'bg-red-600/10 dark:bg-red-950/55 border-red-700/25 dark:border-red-800/55',
+    textClass: 'text-red-800',
+    bgClass: 'bg-red-600/10 border-red-700/25',
     Icon: XCircle,
   },
 };
@@ -51,10 +51,10 @@ export const PRIORITY_CONFIG: Record<
   ComplaintPriority,
   { label: string; textClass: string; Icon: typeof Minus }
 > = {
-  low: { label: 'Low', textClass: 'text-[#55665D] dark:text-[#A9B7A8]', Icon: ArrowDown },
-  medium: { label: 'Medium', textClass: 'text-[#123D32] dark:text-[#8FB8A9]', Icon: Minus },
-  high: { label: 'High', textClass: 'text-[#9A6F18] dark:text-[#D6B66B]', Icon: ArrowUp },
-  urgent: { label: 'Urgent', textClass: 'text-red-700 dark:text-red-400', Icon: AlertOctagon },
+  low: { label: 'Low', textClass: 'text-[#6E5B63]', Icon: ArrowDown },
+  medium: { label: 'Medium', textClass: 'text-[#641E32]', Icon: Minus },
+  high: { label: 'High', textClass: 'text-[#9A6F18]', Icon: ArrowUp },
+  urgent: { label: 'Urgent', textClass: 'text-red-700', Icon: AlertOctagon },
 };
 
 export function StatusIndicator({ status }: { status: ComplaintStatus }) {
@@ -83,9 +83,9 @@ export function PriorityIndicator({ priority }: { priority: ComplaintPriority })
 
 export function RoleText({ role }: { role: UserRole }) {
   const map: Record<UserRole, { label: string; cls: string }> = {
-    student: { label: 'Student', cls: 'text-[#4C5E55] dark:text-[#A9B7A8]' },
-    admin: { label: 'Administrator', cls: 'text-[#123D32] dark:text-[#7AD3B8] font-semibold' },
-    super_admin: { label: 'Super Admin', cls: 'text-[#9A7420] dark:text-[#D6B66B] font-semibold' },
+    student: { label: 'Student', cls: 'text-[#5E4D54]' },
+    admin: { label: 'Administrator', cls: 'text-[#641E32] font-semibold' },
+    super_admin: { label: 'Super Admin', cls: 'text-[#8C6535] font-semibold' },
   };
   const cfg = map[role] || map.student;
   return <span className={`text-xs whitespace-nowrap ${cfg.cls}`}>{cfg.label}</span>;
@@ -93,9 +93,9 @@ export function RoleText({ role }: { role: UserRole }) {
 
 export function AccountStatusText({ status }: { status: AccountStatus }) {
   const map: Record<AccountStatus, { label: string; cls: string }> = {
-    active: { label: 'Active', cls: 'text-emerald-700 dark:text-emerald-400' },
-    suspended: { label: 'Suspended', cls: 'text-[#9A7420] dark:text-[#D6B66B]' },
-    deleted: { label: 'Deleted', cls: 'text-red-700 dark:text-red-400' },
+    active: { label: 'Active', cls: 'text-emerald-700' },
+    suspended: { label: 'Suspended', cls: 'text-[#8C6535]' },
+    deleted: { label: 'Deleted', cls: 'text-red-700' },
   };
   const cfg = map[status] || map.active;
   return <span className={`text-xs font-semibold whitespace-nowrap ${cfg.cls}`}>{cfg.label}</span>;
@@ -131,7 +131,7 @@ export function AvatarInitials({
 
   return (
     <div
-      className={`${sizeCls} rounded-full bg-gradient-to-br from-[#164B3E] to-[#123D32] text-[#F5F1E7] font-display font-bold tracking-wide flex items-center justify-center shrink-0 select-none ring-2 ring-[#D6B66B]/60 shadow-xs`}
+      className={`${sizeCls} rounded-full bg-gradient-to-br from-[#7A253D] to-[#641E32] text-[#F4EBDD] font-display font-bold tracking-wide flex items-center justify-center shrink-0 select-none ring-2 ring-[#D4AF7F]/60 shadow-xs`}
       aria-label={displayName}
       title={displayName}
     >

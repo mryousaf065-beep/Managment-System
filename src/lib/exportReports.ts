@@ -261,7 +261,7 @@ export function buildComplaintsXlsxBytes(complaints: Complaint[]): Uint8Array {
   <fills count="3">
     <fill><patternFill patternType="none"/></fill>
     <fill><patternFill patternType="gray125"/></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FF0F294A"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF641E32"/></patternFill></fill>
   </fills>
   <borders count="1">
     <border><left/><right/><top/><bottom/><diagonal/></border>
@@ -312,11 +312,11 @@ export function exportComplaintsPDF(
   const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
 
   doc.setFontSize(16);
-  doc.setTextColor(15, 41, 74);
+  doc.setTextColor(69, 19, 34);
   doc.text('KUST University — Official Complaint Management Report', 40, 42);
 
   doc.setFontSize(10);
-  doc.setTextColor(71, 85, 105);
+  doc.setTextColor(48, 37, 42);
   doc.text(
     `Generated: ${new Date().toLocaleString()}   |   Total: ${summary.total}   |   Resolved: ${summary.resolved} (${summary.resolutionRate})   |   Pending: ${summary.pending}   |   In Progress: ${summary.inProgress}   |   Rejected: ${summary.rejected}`,
     40,
@@ -340,8 +340,8 @@ export function exportComplaintsPDF(
     head: [['Tracking ID', 'Title', 'Student', 'Student ID', 'Department', 'Category', 'Priority', 'Status', 'Submitted']],
     body: tableBody,
     styles: { fontSize: 8, cellPadding: 5 },
-    headStyles: { fillColor: [15, 41, 74], textColor: 255 },
-    alternateRowStyles: { fillColor: [248, 250, 252] },
+    headStyles: { fillColor: [100, 30, 50], textColor: 255 },
+    alternateRowStyles: { fillColor: [244, 235, 221] },
   });
 
   doc.save(filename);

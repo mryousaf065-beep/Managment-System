@@ -185,13 +185,13 @@ export function VisualFlowcharts({ defaultTab = 'lifecycle' }: { defaultTab?: Fl
     <div className="royal-glass rounded-2xl p-5 sm:p-6 space-y-5">
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <h3 className="text-lg font-bold font-display text-[#18251F] dark:text-[#F5F1E7]">
+          <h3 className="text-lg font-bold font-display text-[#451322]">
             {current.heading}
           </h3>
-          <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8] mt-0.5">{current.summary}</p>
+          <p className="text-sm text-[#5E4D54] mt-0.5">{current.summary}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#F5F1E7] dark:bg-[#0F1A15] border border-[#123D32]/12 dark:border-[#D6B66B]/18 self-start">
+        <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#F4EBDD] border border-[#641E32]/12 self-start">
           {(
             [
               { id: 'lifecycle', label: 'Complaint Lifecycle' },
@@ -206,8 +206,8 @@ export function VisualFlowcharts({ defaultTab = 'lifecycle' }: { defaultTab?: Fl
               onClick={() => setActiveTab(tab.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
                 activeTab === tab.id
-                  ? 'bg-[#123D32] text-[#F5F1E7] dark:bg-[#D6B66B] dark:text-[#18251F] shadow-xs'
-                  : 'text-[#4C5E55] dark:text-[#A9B7A8] hover:text-[#18251F] dark:hover:text-[#F5F1E7]'
+                  ? 'bg-[#641E32] text-[#FFFFFF] shadow-xs'
+                  : 'text-[#5E4D54] hover:text-[#30252A]'
               }`}
             >
               {tab.label}
@@ -222,27 +222,27 @@ export function VisualFlowcharts({ defaultTab = 'lifecycle' }: { defaultTab?: Fl
           const isLast = idx === current.steps.length - 1;
           return (
             <div key={s.step} className="relative flex flex-col lg:flex-row items-stretch gap-2">
-              <div className="flex-1 rounded-xl border border-[#123D32]/12 dark:border-[#D6B66B]/16 bg-[#F5F1E7]/55 dark:bg-[#0F1A15]/75 p-4 flex flex-col justify-between gap-3">
+              <div className="flex-1 rounded-xl border border-[#641E32]/12 bg-[#F4EBDD]/55 p-4 flex flex-col justify-between gap-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-bold text-[#123D32] dark:text-[#D6B66B] tabular-nums">
+                  <span className="font-mono text-xs font-bold text-[#641E32] tabular-nums">
                     {s.step}
                   </span>
-                  <Icon className="w-4 h-4 text-[#123D32]/75 dark:text-[#D6B66B]/85" />
+                  <Icon className="w-4 h-4 text-[#641E32]/75" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-[#18251F] dark:text-[#F5F1E7]">
+                  <h4 className="text-sm font-bold text-[#451322]">
                     {s.title}
                   </h4>
-                  <p className="text-xs text-[#4C5E55] dark:text-[#A9B7A8] mt-1 leading-relaxed">
+                  <p className="text-xs text-[#5E4D54] mt-1 leading-relaxed">
                     {s.detail}
                   </p>
                 </div>
-                <p className="text-[11px] font-medium text-[#55665D] dark:text-[#A9B7A8] pt-2 border-t border-[#123D32]/10 dark:border-[#D6B66B]/12">
+                <p className="text-[11px] font-medium text-[#6E5B63] pt-2 border-t border-[#641E32]/10">
                   {s.actor}
                 </p>
               </div>
               {!isLast && (
-                <div className="flex items-center justify-center text-[#9A792F] dark:text-[#D6B66B]/70 py-1 lg:py-0">
+                <div className="flex items-center justify-center text-[#8C6535] py-1 lg:py-0">
                   <ArrowRight className="w-4 h-4 hidden lg:block" />
                   <ArrowDown className="w-4 h-4 lg:hidden" />
                 </div>
@@ -270,9 +270,9 @@ export function ComplaintStatusTimeline({
   return (
     <div className="space-y-6">
       {/* Horizontal Stage Progress */}
-      <div className="rounded-xl border border-[#123D32]/12 dark:border-[#D6B66B]/18 bg-[#F5F1E7]/55 dark:bg-[#0F1A15]/70 p-4">
+      <div className="rounded-xl border border-[#641E32]/12 bg-[#F4EBDD]/55 p-4">
         <div className="flex items-center justify-between gap-2 mb-3">
-          <span className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+          <span className="text-xs font-semibold text-[#30252A]">
             Status Progression
           </span>
           <StatusIndicator status={currentStatus} />
@@ -286,19 +286,19 @@ export function ComplaintStatusTimeline({
                 <div
                   className={`h-1.5 rounded-full transition-colors ${
                     isRejected
-                      ? 'bg-red-200 dark:bg-red-950'
+                      ? 'bg-red-200'
                       : reached
-                      ? 'bg-[#123D32] dark:bg-[#D6B66B]'
-                      : 'bg-[#123D32]/15 dark:bg-[#283B32]'
+                      ? 'bg-[#641E32]'
+                      : 'bg-[#641E32]/15'
                   }`}
                 />
                 <p
                   className={`text-xs font-medium capitalize ${
                     active
-                      ? 'text-[#123D32] dark:text-[#D6B66B] font-bold'
+                      ? 'text-[#641E32] font-bold'
                       : reached
-                      ? 'text-[#18251F] dark:text-[#F5F1E7]'
-                      : 'text-[#55665D] dark:text-[#A9B7A8]/60'
+                      ? 'text-[#30252A]'
+                      : 'text-[#6E5B63]'
                   }`}
                 >
                   {stage.replace('_', ' ')}
@@ -311,11 +311,11 @@ export function ComplaintStatusTimeline({
 
       {/* Chronological Update Log */}
       <div className="space-y-3">
-        <h4 className="text-sm font-bold font-display text-[#18251F] dark:text-[#F5F1E7]">
+        <h4 className="text-sm font-bold font-display text-[#451322]">
           Audit & Status History
         </h4>
         {updates.length === 0 ? (
-          <p className="text-sm text-[#55665D] dark:text-[#A9B7A8]">
+          <p className="text-sm text-[#6E5B63]">
             No status history entries recorded yet.
           </p>
         ) : (
@@ -323,30 +323,30 @@ export function ComplaintStatusTimeline({
             {updates.map((upd) => (
               <div
                 key={upd.id}
-                className="rounded-xl border border-[#123D32]/12 dark:border-[#D6B66B]/16 bg-white/80 dark:bg-[#0F1A15]/75 p-3.5 space-y-1.5"
+                className="rounded-xl border border-[#641E32]/12 bg-white/80 p-3.5 space-y-1.5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs">
                     <StatusIndicator status={upd.newStatus} />
-                    <span className="text-[#A9B7A8]">·</span>
-                    <span className="font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+                    <span className="text-[#C7B2A8]">·</span>
+                    <span className="font-semibold text-[#30252A]">
                       {upd.updatedByName}
                     </span>
                     {upd.visibility === 'internal' && (
                       <>
-                        <span className="text-[#A9B7A8]">·</span>
-                        <span className="text-[#9A7420] dark:text-[#D6B66B] font-semibold">
+                        <span className="text-[#C7B2A8]">·</span>
+                        <span className="text-[#8C6535] font-semibold">
                           Internal Admin Note
                         </span>
                       </>
                     )}
                   </div>
-                  <span className="text-xs text-[#55665D] dark:text-[#A9B7A8] font-mono tabular-nums">
+                  <span className="text-xs text-[#6E5B63] font-mono tabular-nums">
                     {upd.createdAt ? upd.createdAt.toLocaleString() : 'Just now'}
                   </span>
                 </div>
                 {upd.remarks && (
-                  <p className="text-sm text-[#35463E] dark:text-[#D7DED6] leading-relaxed">
+                  <p className="text-sm text-[#3D2D33] leading-relaxed">
                     {upd.remarks}
                   </p>
                 )}

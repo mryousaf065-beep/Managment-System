@@ -19,7 +19,6 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { DashboardLayout, type NavItem } from './layouts/DashboardLayout';
@@ -198,19 +197,19 @@ function AuthenticatedShell({
 
   if (profile.accountStatus !== 'active') {
     return (
-      <div className="min-h-screen bg-[#F5F1E7] dark:bg-[#0D1612] academic-grid-bg flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#F4EBDD] academic-grid-bg flex items-center justify-center p-4">
         <div className="max-w-md w-full royal-glass rounded-2xl p-6 sm:p-8 space-y-4 text-center">
-          <AlertTriangle className="w-10 h-10 text-amber-600 dark:text-amber-400 mx-auto" />
-          <h1 className="text-lg font-bold font-display text-[#18251F] dark:text-[#F5F1E7]">
+          <AlertTriangle className="w-10 h-10 text-amber-600 mx-auto" />
+          <h1 className="text-lg font-bold font-display text-[#451322]">
             Account {profile.accountStatus === 'suspended' ? 'Suspended' : 'Deactivated'}
           </h1>
-          <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8]">
+          <p className="text-sm text-[#5E4D54]">
             Your KUST University portal access has been {profile.accountStatus}. Please contact Student Affairs or University Administration.
           </p>
           <button
             type="button"
             onClick={() => void logout()}
-            className="px-5 py-2.5 rounded-xl bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] text-xs font-semibold hover:bg-[#0D2E26] dark:hover:bg-[#E2C682] transition-colors"
+            className="px-5 py-2.5 rounded-xl bg-[#641E32] text-[#FFFFFF] text-xs font-semibold hover:bg-[#4E1626] transition-colors"
           >
             Sign Out
           </button>
@@ -281,8 +280,8 @@ function AuthenticatedShell({
       onOpenPublicSite={onOpenPublicSite}
     >
       {settings?.maintenanceMode && (
-        <div className="mb-5 rounded-2xl border border-[#D6B66B]/35 bg-[#D6B66B]/12 dark:bg-[#D6B66B]/10 px-4 py-3 text-xs text-[#6B5119] dark:text-[#E5C97B] flex items-center gap-2.5">
-          <AlertTriangle className="w-4 h-4 shrink-0 text-[#9A792F] dark:text-[#D6B66B]" />
+        <div className="mb-5 rounded-2xl border border-[#D4AF7F]/35 bg-[#D4AF7F]/12 px-4 py-3 text-xs text-[#6A4A22] flex items-center gap-2.5">
+          <AlertTriangle className="w-4 h-4 shrink-0 text-[#8C6535]" />
           <span>
             Maintenance Notice: KUST University IT is performing scheduled maintenance. Core complaint services remain operational.
           </span>
@@ -509,10 +508,10 @@ function AppContent() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#F5F1E7] dark:bg-[#0D1612] flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#F4EBDD] flex items-center justify-center p-6">
         <div className="text-center space-y-3">
-          <div className="w-9 h-9 border-2 border-[#123D32] dark:border-[#D6B66B] border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-xs font-medium text-[#4C5E55] dark:text-[#A9B7A8]">
+          <div className="w-9 h-9 border-2 border-[#641E32] border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-xs font-medium text-[#5E4D54]">
             Loading KUST University Complaint Portal…
           </p>
         </div>
@@ -667,13 +666,11 @@ export default function App() {
   return (
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
-        <ThemeProvider>
-          <ToastProvider>
-            <AuthProvider>
-              <AppContent />
-            </AuthProvider>
-          </ToastProvider>
-        </ThemeProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <AppContent />
+          </AuthProvider>
+        </ToastProvider>
       </MotionConfig>
     </ErrorBoundary>
   );

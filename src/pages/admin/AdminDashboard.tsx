@@ -61,14 +61,14 @@ export function AdminDashboard({
   const rejected = complaints.filter((c) => c.status === 'rejected').length;
 
   const kpis = [
-    { label: 'Total Students', value: students.length, Icon: Users, cls: 'text-[#123D32] dark:text-[#F5F1E7]' },
-    { label: 'Total Complaints', value: complaints.length, Icon: FileText, cls: 'text-[#123D32] dark:text-[#F5F1E7]' },
-    { label: 'Pending', value: pending, Icon: Clock, cls: 'text-amber-600 dark:text-amber-400' },
-    { label: 'Under Review', value: underReview, Icon: Eye, cls: 'text-[#9A792F] dark:text-[#D6B66B]' },
-    { label: 'In Progress', value: inProgress, Icon: Loader2, cls: 'text-[#1F6A56] dark:text-teal-300' },
-    { label: 'Resolved', value: resolved, Icon: CheckCircle2, cls: 'text-[#1E7A56] dark:text-emerald-400' },
-    { label: 'Rejected', value: rejected, Icon: XCircle, cls: 'text-red-600 dark:text-red-400' },
-    { label: 'Administrators', value: admins.length, Icon: ShieldCheck, cls: 'text-[#9A792F] dark:text-[#D6B66B]' },
+    { label: 'Total Students', value: students.length, Icon: Users, cls: 'text-[#641E32]' },
+    { label: 'Total Complaints', value: complaints.length, Icon: FileText, cls: 'text-[#641E32]' },
+    { label: 'Pending', value: pending, Icon: Clock, cls: 'text-amber-600' },
+    { label: 'Under Review', value: underReview, Icon: Eye, cls: 'text-[#8C6535]' },
+    { label: 'In Progress', value: inProgress, Icon: Loader2, cls: 'text-[#8C2D47]' },
+    { label: 'Resolved', value: resolved, Icon: CheckCircle2, cls: 'text-[#1E7A56]' },
+    { label: 'Rejected', value: rejected, Icon: XCircle, cls: 'text-red-600' },
+    { label: 'Administrators', value: admins.length, Icon: ShieldCheck, cls: 'text-[#8C6535]' },
   ];
 
   // Department Performance (total vs resolved per department)
@@ -94,8 +94,8 @@ export function AdminDashboard({
   const statusPieData = useMemo(
     () => [
       { name: 'Pending', value: pending, color: '#D97706' },
-      { name: 'Under Review', value: underReview, color: '#D6B66B' },
-      { name: 'In Progress', value: inProgress, color: '#1F6A56' },
+      { name: 'Under Review', value: underReview, color: '#D4AF7F' },
+      { name: 'In Progress', value: inProgress, color: '#8C2D47' },
       { name: 'Resolved', value: resolved, color: '#1E7A56' },
       { name: 'Rejected', value: rejected, color: '#DC2626' },
     ].filter((d) => d.value > 0),
@@ -133,21 +133,21 @@ export function AdminDashboard({
   return (
     <div className="space-y-6">
       {/* Executive Governance Banner */}
-      <div className="emerald-panel rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 text-[#F5F1E7] relative overflow-hidden">
+      <div className="emerald-panel rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 text-[#F4EBDD] relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-20 -right-14 w-64 h-64 rounded-full bg-[#D6B66B]/14 blur-3xl"
+          className="pointer-events-none absolute -top-20 -right-14 w-64 h-64 rounded-full bg-[#D4AF7F]/14 blur-3xl"
         />
         <div className="relative flex items-center gap-4 min-w-0">
           <AvatarInitials name={profile.fullName} size="lg" />
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D6B66B]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D4AF7F]">
               {profile.role === 'super_admin' ? 'Executive University Governance' : 'Institutional Administration'}
             </p>
-            <h1 className="text-xl sm:text-2xl font-bold font-display text-[#F5F1E7] truncate mt-0.5">
+            <h1 className="text-xl sm:text-2xl font-bold font-display text-[#F4EBDD] truncate mt-0.5">
               {profile.role === 'super_admin' ? 'Super Admin Governance Overview' : 'Administrator Dashboard'}
             </h1>
-            <p className="text-xs sm:text-sm text-[#C7D3C6] mt-1 truncate">
+            <p className="text-xs sm:text-sm text-[#E6D8CE] mt-1 truncate">
               Welcome, {profile.fullName} · Real-time overview of KUST University grievances and governance.
             </p>
           </div>
@@ -157,16 +157,16 @@ export function AdminDashboard({
           <button
             type="button"
             onClick={() => onNavigate('admin_complaints')}
-            className="px-4 py-2.5 rounded-xl bg-[#D6B66B] text-[#18251F] text-xs font-semibold hover:bg-[#E2C682] transition-colors"
+            className="px-4 py-2.5 rounded-xl bg-[#D4AF7F] text-[#451322] text-xs font-semibold hover:bg-[#E0C298] transition-colors"
           >
             Manage Complaints
           </button>
           <button
             type="button"
             onClick={() => onNavigate('reports')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#D6B66B]/30 text-xs font-medium text-[#F5F1E7] hover:bg-white/10 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#D4AF7F]/30 text-xs font-medium text-[#F4EBDD] hover:bg-white/10 transition-colors"
           >
-            <BarChart3 className="w-3.5 h-3.5 text-[#D6B66B]" />
+            <BarChart3 className="w-3.5 h-3.5 text-[#D4AF7F]" />
             Export Reports
           </button>
         </div>
@@ -179,9 +179,9 @@ export function AdminDashboard({
           return (
             <Tilt3DCard key={k.label} maxTilt={4}>
               <div className="royal-glass rounded-2xl p-4 sm:p-5 space-y-2 h-full">
-                <div className="flex items-center justify-between text-[#55665D] dark:text-[#A9B7A8]">
+                <div className="flex items-center justify-between text-[#6E5B63]">
                   <span className="text-xs font-medium">{k.label}</span>
-                  <Icon className="w-4 h-4 shrink-0 text-[#9A792F] dark:text-[#D6B66B]" />
+                  <Icon className="w-4 h-4 shrink-0 text-[#8C6535]" />
                 </div>
                 <p className={`text-2xl sm:text-3xl font-bold font-display tabular-nums ${k.cls}`}>
                   <AnimatedCounter value={k.value} />
@@ -197,29 +197,29 @@ export function AdminDashboard({
         <div className="lg:col-span-7 royal-glass rounded-2xl p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-bold font-display text-[#123D32] dark:text-[#F5F1E7]">
+              <h2 className="text-base font-bold font-display text-[#451322]">
                 14-Day Complaint Volume
               </h2>
-              <p className="text-xs text-[#55665D] dark:text-[#A9B7A8]">
+              <p className="text-xs text-[#6E5B63]">
                 Daily incoming vs resolved student complaints
               </p>
             </div>
-            <span className="font-mono text-xs font-semibold text-[#9A792F] dark:text-[#D6B66B] tabular-nums">
+            <span className="font-mono text-xs font-semibold text-[#8C6535] tabular-nums">
               {resolutionRate}% Resolution Rate
             </span>
           </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={trendData} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#9A792F" strokeOpacity={0.18} />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#64748b' }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#8C6535" strokeOpacity={0.18} />
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#6E5B63' }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#6E5B63' }} />
                 <Tooltip
                   contentStyle={{
                     borderRadius: '12px',
-                    border: '1px solid rgba(214, 182, 107, 0.35)',
-                    backgroundColor: '#121D18',
-                    color: '#F5F1E7',
+                    border: '1px solid #D4AF7F',
+                    backgroundColor: '#FFFFFF',
+                    color: '#451322',
                     fontSize: '12px',
                   }}
                 />
@@ -228,8 +228,8 @@ export function AdminDashboard({
                   type="monotone"
                   name="Submitted"
                   dataKey="submitted"
-                  stroke="#1F6A56"
-                  fill="#1F6A56"
+                  stroke="#8C2D47"
+                  fill="#8C2D47"
                   fillOpacity={0.22}
                   strokeWidth={2}
                 />
@@ -237,8 +237,8 @@ export function AdminDashboard({
                   type="monotone"
                   name="Resolved"
                   dataKey="resolved"
-                  stroke="#D6B66B"
-                  fill="#D6B66B"
+                  stroke="#D4AF7F"
+                  fill="#D4AF7F"
                   fillOpacity={0.2}
                   strokeWidth={2}
                 />
@@ -249,16 +249,16 @@ export function AdminDashboard({
 
         <div className="lg:col-span-5 royal-glass rounded-2xl p-5 sm:p-6 space-y-4">
           <div>
-            <h2 className="text-base font-bold font-display text-[#123D32] dark:text-[#F5F1E7]">
+            <h2 className="text-base font-bold font-display text-[#451322]">
               Status Distribution
             </h2>
-            <p className="text-xs text-[#55665D] dark:text-[#A9B7A8]">
+            <p className="text-xs text-[#6E5B63]">
               Live breakdown across active complaint stages
             </p>
           </div>
           <div className="h-64 w-full">
             {statusPieData.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-xs text-[#55665D] dark:text-[#A9B7A8]">
+              <div className="h-full flex items-center justify-center text-xs text-[#6E5B63]">
                 No complaints submitted yet.
               </div>
             ) : (
@@ -279,9 +279,9 @@ export function AdminDashboard({
                   <Tooltip
                     contentStyle={{
                       borderRadius: '12px',
-                      border: '1px solid rgba(214, 182, 107, 0.35)',
-                      backgroundColor: '#121D18',
-                      color: '#F5F1E7',
+                      border: '1px solid #D4AF7F',
+                      backgroundColor: '#FFFFFF',
+                      color: '#451322',
                       fontSize: '12px',
                     }}
                   />
@@ -297,37 +297,37 @@ export function AdminDashboard({
       <div className="royal-glass rounded-2xl p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-bold font-display text-[#123D32] dark:text-[#F5F1E7]">
+            <h2 className="text-base font-bold font-display text-[#451322]">
               Department Performance & Volume
             </h2>
-            <p className="text-xs text-[#55665D] dark:text-[#A9B7A8]">
+            <p className="text-xs text-[#6E5B63]">
               Total grievances vs resolved outcomes across top university offices
             </p>
           </div>
         </div>
         <div className="h-64 w-full">
           {deptData.length === 0 ? (
-            <div className="h-full flex items-center justify-center text-xs text-[#55665D] dark:text-[#A9B7A8]">
+            <div className="h-full flex items-center justify-center text-xs text-[#6E5B63]">
               No departmental complaint records yet.
             </div>
           ) : (
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={deptData} margin={{ top: 6, right: 16, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#9A792F" strokeOpacity={0.18} />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748b' }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#8C6535" strokeOpacity={0.18} />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#6E5B63' }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#6E5B63' }} />
                 <Tooltip
                   contentStyle={{
                     borderRadius: '12px',
-                    border: '1px solid rgba(214, 182, 107, 0.35)',
-                    backgroundColor: '#121D18',
-                    color: '#F5F1E7',
+                    border: '1px solid #D4AF7F',
+                    backgroundColor: '#FFFFFF',
+                    color: '#451322',
                     fontSize: '12px',
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
-                <Bar name="Total Complaints" dataKey="total" fill="#123D32" radius={[6, 6, 0, 0]} />
-                <Bar name="Resolved" dataKey="resolved" fill="#D6B66B" radius={[6, 6, 0, 0]} />
+                <Bar name="Total Complaints" dataKey="total" fill="#641E32" radius={[6, 6, 0, 0]} />
+                <Bar name="Resolved" dataKey="resolved" fill="#D4AF7F" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -348,17 +348,17 @@ export function AdminDashboard({
               key={q.label}
               type="button"
               onClick={() => onNavigate(q.route)}
-              className="royal-glass rounded-2xl p-4 text-left hover:-translate-y-0.5 hover:border-[#D6B66B]/55 transition-all flex items-center justify-between gap-3 group"
+              className="royal-glass rounded-2xl p-4 text-left hover:-translate-y-0.5 hover:border-[#D4AF7F]/55 transition-all flex items-center justify-between gap-3 group"
             >
               <div>
-                <p className="text-sm font-bold font-display text-[#18251F] dark:text-[#F5F1E7]">
+                <p className="text-sm font-bold font-display text-[#30252A]">
                   {q.label}
                 </p>
-                <p className="text-xs text-[#55665D] dark:text-[#A9B7A8] tabular-nums mt-0.5">
+                <p className="text-xs text-[#6E5B63] tabular-nums mt-0.5">
                   {q.count}
                 </p>
               </div>
-              <div className="w-9 h-9 rounded-xl bg-[#123D32]/10 dark:bg-[#D6B66B]/15 text-[#123D32] dark:text-[#D6B66B] flex items-center justify-center shrink-0 group-hover:bg-[#123D32] group-hover:text-[#F5F1E7] dark:group-hover:bg-[#D6B66B] dark:group-hover:text-[#18251F] transition-colors">
+              <div className="w-9 h-9 rounded-xl bg-[#641E32]/10 text-[#641E32] flex items-center justify-center shrink-0 group-hover:bg-[#641E32] group-hover:text-[#FFFFFF] transition-colors">
                 <Icon className="w-4 h-4" />
               </div>
             </button>
@@ -370,36 +370,36 @@ export function AdminDashboard({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 royal-glass rounded-2xl p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold font-display text-[#123D32] dark:text-[#F5F1E7]">
+            <h2 className="text-base font-bold font-display text-[#451322]">
               Recent Complaints
             </h2>
             <button
               type="button"
               onClick={() => onNavigate('admin_complaints')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#123D32] dark:text-[#D6B66B] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#641E32] hover:underline"
             >
               View all <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
           {complaints.length === 0 ? (
-            <p className="text-sm text-[#55665D] dark:text-[#A9B7A8] py-8 text-center">
+            <p className="text-sm text-[#6E5B63] py-8 text-center">
               No complaints recorded yet.
             </p>
           ) : (
-            <div className="divide-y divide-[#123D32]/10 dark:divide-[#D6B66B]/12">
+            <div className="divide-y divide-[#641E32]/10">
               {complaints.slice(0, 6).map((c) => (
                 <button
                   key={c.complaintId}
                   type="button"
                   onClick={() => onInspectComplaint(c.complaintId)}
-                  className="w-full text-left py-3 px-2 -mx-2 rounded-xl hover:bg-[#123D32]/5 dark:hover:bg-[#1E2E27]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors"
+                  className="w-full text-left py-3 px-2 -mx-2 rounded-xl hover:bg-[#641E32]/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[#18251F] dark:text-[#F5F1E7] truncate">
+                    <p className="text-sm font-semibold text-[#30252A] truncate">
                       {c.title}
                     </p>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#55665D] dark:text-[#A9B7A8] mt-0.5">
-                      <span className="font-mono text-[#123D32] dark:text-[#D6B66B] font-semibold">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#6E5B63] mt-0.5">
+                      <span className="font-mono text-[#641E32] font-semibold">
                         {c.trackingId}
                       </span>
                       <span>·</span>
@@ -419,13 +419,13 @@ export function AdminDashboard({
 
         <div className="lg:col-span-5 royal-glass rounded-2xl p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold font-display text-[#123D32] dark:text-[#F5F1E7]">
+            <h2 className="text-base font-bold font-display text-[#451322]">
               Recent Audit Activity
             </h2>
             <button
               type="button"
               onClick={() => onNavigate('logs')}
-              className="text-xs font-semibold text-[#123D32] dark:text-[#D6B66B] hover:underline"
+              className="text-xs font-semibold text-[#641E32] hover:underline"
             >
               Full Logs
             </button>
@@ -434,14 +434,14 @@ export function AdminDashboard({
             {activityLogs.slice(0, 6).map((log) => (
               <div key={log.id} className="royal-glass-subtle rounded-xl p-3 space-y-1">
                 <div className="flex items-center justify-between gap-2 text-[11px]">
-                  <span className="font-mono font-semibold text-[#123D32] dark:text-[#D6B66B]">
+                  <span className="font-mono font-semibold text-[#641E32]">
                     {log.actionType}
                   </span>
-                  <span className="text-[#55665D] dark:text-[#A9B7A8] tabular-nums">
+                  <span className="text-[#6E5B63] tabular-nums">
                     {log.createdAt ? log.createdAt.toLocaleTimeString() : ''}
                   </span>
                 </div>
-                <p className="text-xs text-[#4C5E55] dark:text-[#C5D1C5]">{log.description}</p>
+                <p className="text-xs text-[#5E4D54]">{log.description}</p>
               </div>
             ))}
           </div>

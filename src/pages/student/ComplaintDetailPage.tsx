@@ -80,8 +80,8 @@ export function ComplaintDetailPage({
 
   if (loading) {
     return (
-      <div className="royal-glass rounded-2xl p-10 flex items-center justify-center gap-3 text-sm text-[#4C5E55] dark:text-[#A9B7A8]">
-        <div className="w-5 h-5 border-2 border-[#123D32] dark:border-[#D6B66B] border-t-transparent rounded-full animate-spin" />
+      <div className="royal-glass rounded-2xl p-10 flex items-center justify-center gap-3 text-sm text-[#5E4D54]">
+        <div className="w-5 h-5 border-2 border-[#641E32] border-t-transparent rounded-full animate-spin" />
         <span>Loading complaint record…</span>
       </div>
     );
@@ -90,16 +90,16 @@ export function ComplaintDetailPage({
   if (!complaint || complaint.isDeleted) {
     return (
       <div className="royal-glass rounded-2xl p-8 text-center space-y-3">
-        <p className="text-base font-bold font-display text-[#18251F] dark:text-[#F5F1E7]">
+        <p className="text-base font-bold font-display text-[#30252A]">
           Complaint Not Found
         </p>
-        <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8]">
+        <p className="text-sm text-[#5E4D54]">
           This complaint does not exist or is no longer accessible.
         </p>
         <button
           type="button"
           onClick={onBack}
-          className="px-4 py-2 rounded-xl bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] text-xs font-semibold"
+          className="px-4 py-2 rounded-xl bg-[#641E32] text-[#FFFFFF] text-xs font-semibold"
         >
           Back to My Complaints
         </button>
@@ -169,7 +169,7 @@ export function ComplaintDetailPage({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4C5E55] dark:text-[#A9B7A8] hover:text-[#123D32] dark:hover:text-[#D6B66B]"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#5E4D54] hover:text-[#641E32]"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to My Complaints
@@ -180,9 +180,9 @@ export function ComplaintDetailPage({
             type="button"
             disabled={aiLoading}
             onClick={() => void handleAiSummary()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#123D32]/20 dark:border-[#D6B66B]/25 bg-white/75 dark:bg-[#18251F]/80 text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7] hover:bg-white dark:hover:bg-[#1E2E27]"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#641E32]/20 bg-white/75 text-xs font-semibold text-[#30252A] hover:bg-white"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#9A792F] dark:text-[#D6B66B]" />
+            <Sparkles className="w-3.5 h-3.5 text-[#8C6535]" />
             {aiLoading ? 'Summarizing…' : 'AI Case Summary'}
           </button>
 
@@ -194,7 +194,7 @@ export function ComplaintDetailPage({
                 setEditDesc(complaint.description);
                 setEditOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] text-xs font-semibold hover:bg-[#0D2E26] dark:hover:bg-[#E2C682]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#641E32] text-[#FFFFFF] text-xs font-semibold hover:bg-[#4E1626]"
             >
               <Edit3 className="w-3.5 h-3.5" />
               Edit Pending Complaint
@@ -207,8 +207,8 @@ export function ComplaintDetailPage({
       <div className="royal-glass rounded-2xl p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#55665D] dark:text-[#A9B7A8]">
-              <span className="font-mono font-semibold text-[#123D32] dark:text-[#D6B66B]">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#6E5B63]">
+              <span className="font-mono font-semibold text-[#641E32]">
                 {complaint.trackingId}
               </span>
               <span>·</span>
@@ -218,44 +218,44 @@ export function ComplaintDetailPage({
               <span>·</span>
               <PriorityIndicator priority={complaint.priority} />
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold font-display text-[#18251F] dark:text-[#F5F1E7]">
+            <h1 className="text-xl sm:text-2xl font-bold font-display text-[#451322]">
               {complaint.title}
             </h1>
           </div>
           <StatusIndicator status={complaint.status} />
         </div>
 
-        <p className="text-sm text-[#4C5E55] dark:text-[#C5D1C5] leading-relaxed whitespace-pre-wrap pt-3 border-t border-[#123D32]/10 dark:border-[#D6B66B]/12">
+        <p className="text-sm text-[#5E4D54] leading-relaxed whitespace-pre-wrap pt-3 border-t border-[#641E32]/10">
           {complaint.description}
         </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-3 border-t border-[#123D32]/10 dark:border-[#D6B66B]/12 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-3 border-t border-[#641E32]/10 text-xs">
           <div>
-            <p className="text-[#55665D] dark:text-[#A9B7A8]">Student Identity</p>
-            <p className="font-semibold text-[#18251F] dark:text-[#F5F1E7] mt-0.5">
+            <p className="text-[#6E5B63]">Student Identity</p>
+            <p className="font-semibold text-[#30252A] mt-0.5">
               {complaint.studentRegistrationId || profile.studentId || '—'}
               {(complaint.studentDepartment || profile.department) && (
-                <span className="block text-[11px] font-normal text-[#55665D] dark:text-[#A9B7A8]">
+                <span className="block text-[11px] font-normal text-[#6E5B63]">
                   {complaint.studentDepartment || profile.department}
                 </span>
               )}
             </p>
           </div>
           <div>
-            <p className="text-[#55665D] dark:text-[#A9B7A8]">Target Department</p>
-            <p className="font-semibold text-[#18251F] dark:text-[#F5F1E7] mt-0.5">
+            <p className="text-[#6E5B63]">Target Department</p>
+            <p className="font-semibold text-[#30252A] mt-0.5">
               {complaint.departmentName}
             </p>
           </div>
           <div>
-            <p className="text-[#55665D] dark:text-[#A9B7A8]">Handling Officer</p>
-            <p className="font-semibold text-[#18251F] dark:text-[#F5F1E7] mt-0.5">
+            <p className="text-[#6E5B63]">Handling Officer</p>
+            <p className="font-semibold text-[#30252A] mt-0.5">
               {complaint.assignedAdminName || 'Queued for assignment'}
             </p>
           </div>
           <div>
-            <p className="text-[#55665D] dark:text-[#A9B7A8]">Submitted On</p>
-            <p className="font-mono tabular-nums text-[#18251F] dark:text-[#F5F1E7] mt-0.5">
+            <p className="text-[#6E5B63]">Submitted On</p>
+            <p className="font-mono tabular-nums text-[#30252A] mt-0.5">
               {complaint.createdAt ? complaint.createdAt.toLocaleString() : '—'}
             </p>
           </div>
@@ -263,13 +263,13 @@ export function ComplaintDetailPage({
 
         {/* Official Outcome Banners */}
         {complaint.status === 'resolved' && complaint.resolutionNotes && (
-          <div className="rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/75 dark:bg-emerald-950/30 p-4 flex items-start gap-3">
-            <CheckCircle2 className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/75 p-4 flex items-start gap-3">
+            <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
             <div className="text-sm">
-              <p className="font-semibold text-emerald-900 dark:text-emerald-200">
+              <p className="font-semibold text-emerald-900">
                 Resolution Notes
               </p>
-              <p className="text-emerald-800 dark:text-emerald-300 mt-1 leading-relaxed">
+              <p className="text-emerald-800 mt-1 leading-relaxed">
                 {complaint.resolutionNotes}
               </p>
             </div>
@@ -277,11 +277,11 @@ export function ComplaintDetailPage({
         )}
 
         {complaint.status === 'rejected' && complaint.rejectionReason && (
-          <div className="rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50/75 dark:bg-red-950/30 p-4 flex items-start gap-3">
-            <XCircle className="w-5 h-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
+          <div className="rounded-xl border border-red-200 bg-red-50/75 p-4 flex items-start gap-3">
+            <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
             <div className="text-sm">
-              <p className="font-semibold text-red-900 dark:text-red-200">Rejection Reason</p>
-              <p className="text-red-800 dark:text-red-300 mt-1 leading-relaxed">
+              <p className="font-semibold text-red-900">Rejection Reason</p>
+              <p className="text-red-800 mt-1 leading-relaxed">
                 {complaint.rejectionReason}
               </p>
             </div>
@@ -291,8 +291,8 @@ export function ComplaintDetailPage({
         {/* Attachments */}
         {complaint.attachments.length > 0 && (
           <div className="space-y-2.5 pt-2">
-            <p className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7] flex items-center gap-1.5">
-              <Paperclip className="w-3.5 h-3.5 text-[#9A792F] dark:text-[#D6B66B]" />
+            <p className="text-xs font-semibold text-[#30252A] flex items-center gap-1.5">
+              <Paperclip className="w-3.5 h-3.5 text-[#8C6535]" />
               Uploaded Attachments ({complaint.attachments.length})
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -308,16 +308,16 @@ export function ComplaintDetailPage({
       </div>
 
       {aiSummary && (
-        <div className="royal-glass rounded-2xl p-5 space-y-2 border-[#D6B66B]/35">
-          <p className="text-xs font-semibold text-[#123D32] dark:text-[#D6B66B] flex items-center gap-1.5">
+        <div className="royal-glass rounded-2xl p-5 space-y-2 border-[#D4AF7F]/35">
+          <p className="text-xs font-semibold text-[#641E32] flex items-center gap-1.5">
             <Sparkles className="w-4 h-4" />
             AI Case Brief
           </p>
-          <p className="text-sm text-[#18251F] dark:text-[#F5F1E7] leading-relaxed">
+          <p className="text-sm text-[#30252A] leading-relaxed">
             {aiSummary.executiveSummary}
           </p>
           {aiSummary.keyPoints?.length > 0 && (
-            <ul className="list-disc pl-5 text-xs text-[#4C5E55] dark:text-[#C5D1C5] space-y-1">
+            <ul className="list-disc pl-5 text-xs text-[#5E4D54] space-y-1">
               {aiSummary.keyPoints.map((pt, idx) => (
                 <li key={idx}>{pt}</li>
               ))}
@@ -334,29 +334,29 @@ export function ComplaintDetailPage({
       {/* Post-Resolution Feedback */}
       {complaint.status === 'resolved' && (
         <div className="royal-glass rounded-2xl p-6 space-y-4">
-          <h2 className="text-base font-bold font-display text-[#123D32] dark:text-[#F5F1E7]">
+          <h2 className="text-base font-bold font-display text-[#451322]">
             Resolution Satisfaction Feedback
           </h2>
 
           {feedback ? (
             <div className="royal-glass-subtle rounded-xl p-4 space-y-2">
-              <div className="flex items-center gap-1 text-[#D6B66B]">
+              <div className="flex items-center gap-1 text-[#D4AF7F]">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <Star
                     key={n}
                     className={`w-4 h-4 ${n <= feedback.rating ? 'fill-current' : 'opacity-25'}`}
                   />
                 ))}
-                <span className="ml-2 text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7] tabular-nums">
+                <span className="ml-2 text-xs font-semibold text-[#30252A] tabular-nums">
                   {feedback.rating} / 5 Submitted
                 </span>
               </div>
-              <p className="text-sm text-[#4C5E55] dark:text-[#C5D1C5]">{feedback.comment}</p>
+              <p className="text-sm text-[#5E4D54]">{feedback.comment}</p>
             </div>
           ) : (
             <form onSubmit={handleFeedbackSubmit} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+                <label className="text-xs font-semibold text-[#30252A]">
                   Rate how satisfied you are with the resolution:
                 </label>
                 <div className="flex items-center gap-2">
@@ -367,8 +367,8 @@ export function ComplaintDetailPage({
                       onClick={() => setRating(n)}
                       className={`p-2 rounded-xl border transition-colors ${
                         rating >= n
-                          ? 'border-[#D6B66B] bg-[#D6B66B]/15 text-[#9A792F] dark:text-[#D6B66B]'
-                          : 'border-[#123D32]/15 dark:border-[#D6B66B]/20 text-[#A9B7A8]'
+                          ? 'border-[#D4AF7F] bg-[#D4AF7F]/15 text-[#8C6535]'
+                          : 'border-[#641E32]/15 text-[#C7B2A8]'
                       }`}
                       aria-label={`Rate ${n} stars`}
                     >
@@ -379,7 +379,7 @@ export function ComplaintDetailPage({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+                <label className="text-xs font-semibold text-[#30252A]">
                   Written Feedback & Comments
                 </label>
                 <textarea
@@ -395,7 +395,7 @@ export function ComplaintDetailPage({
               <button
                 type="submit"
                 disabled={submittingFeedback}
-                className="px-4 py-2 rounded-xl bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] text-xs font-semibold hover:bg-[#0D2E26] dark:hover:bg-[#E2C682] transition-colors"
+                className="px-4 py-2 rounded-xl bg-[#641E32] text-[#FFFFFF] text-xs font-semibold hover:bg-[#4E1626] transition-colors"
               >
                 {submittingFeedback ? 'Submitting…' : 'Submit Feedback'}
               </button>
@@ -413,7 +413,7 @@ export function ComplaintDetailPage({
       >
         <form onSubmit={handleSaveEdit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">Title</label>
+            <label className="text-xs font-semibold text-[#30252A]">Title</label>
             <input
               type="text"
               required
@@ -425,7 +425,7 @@ export function ComplaintDetailPage({
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+            <label className="text-xs font-semibold text-[#30252A]">
               Description
             </label>
             <textarea
@@ -442,14 +442,14 @@ export function ComplaintDetailPage({
             <button
               type="button"
               onClick={() => setEditOpen(false)}
-              className="px-4 py-2 rounded-xl border border-[#123D32]/20 dark:border-[#D6B66B]/25 text-xs font-medium text-[#18251F] dark:text-[#F5F1E7]"
+              className="px-4 py-2 rounded-xl border border-[#641E32]/20 text-xs font-medium text-[#30252A]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingEdit}
-              className="px-4 py-2 rounded-xl bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] text-xs font-semibold"
+              className="px-4 py-2 rounded-xl bg-[#641E32] text-[#FFFFFF] text-xs font-semibold"
             >
               {savingEdit ? 'Saving…' : 'Save Updates'}
             </button>

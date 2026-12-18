@@ -33,15 +33,15 @@ export function PrivacyPolicyPage({ onNavigate }: { onNavigate: (path: PublicRou
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-8">
-      <AcademicReveal className="space-y-3 border-b border-[#123D32]/12 dark:border-[#D6B66B]/15 pb-6">
-        <div className="flex items-center gap-2 text-[#9A792F] dark:text-[#D6B66B]">
+      <AcademicReveal className="space-y-3 border-b border-[#641E32]/12 pb-6">
+        <div className="flex items-center gap-2 text-[#8C6535]">
           <ShieldCheck className="w-5 h-5" />
           <span className="text-xs font-semibold uppercase tracking-[0.14em]">Legal & Privacy</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-bold font-display text-[#123D32] dark:text-[#F5F1E7] tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-bold font-display text-[#451322] tracking-tight">
           Privacy Policy
         </h1>
-        <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8]">
+        <p className="text-sm text-[#5E4D54]">
           KUST University Complaint Management System · Data Handling & Privacy Commitments
         </p>
       </AcademicReveal>
@@ -49,10 +49,10 @@ export function PrivacyPolicyPage({ onNavigate }: { onNavigate: (path: PublicRou
       <div className="space-y-5">
         {sections.map((sec) => (
           <section key={sec.title} className="royal-glass rounded-2xl p-6 space-y-2">
-            <h2 className="text-base font-bold font-display text-[#18251F] dark:text-[#F5F1E7]">
+            <h2 className="text-base font-bold font-display text-[#451322]">
               {sec.title}
             </h2>
-            <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8] leading-relaxed">{sec.body}</p>
+            <p className="text-sm text-[#5E4D54] leading-relaxed">{sec.body}</p>
           </section>
         ))}
       </div>
@@ -61,7 +61,7 @@ export function PrivacyPolicyPage({ onNavigate }: { onNavigate: (path: PublicRou
         <button
           type="button"
           onClick={() => onNavigate('/terms')}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#123D32] dark:text-[#D6B66B] hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#641E32] hover:underline"
         >
           <span>View Terms & Conditions</span>
           <ArrowRight className="w-4 h-4" />
@@ -69,7 +69,7 @@ export function PrivacyPolicyPage({ onNavigate }: { onNavigate: (path: PublicRou
         <button
           type="button"
           onClick={() => onNavigate('/contact')}
-          className="text-sm font-medium text-[#4C5E55] dark:text-[#A9B7A8] hover:underline"
+          className="text-sm font-medium text-[#5E4D54] hover:underline"
         >
           Questions? Contact Support
         </button>
@@ -108,15 +108,15 @@ export function TermsPage({ onNavigate }: { onNavigate: (path: PublicRoutePath) 
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-8">
-      <AcademicReveal className="space-y-3 border-b border-[#123D32]/12 dark:border-[#D6B66B]/15 pb-6">
-        <div className="flex items-center gap-2 text-[#9A792F] dark:text-[#D6B66B]">
+      <AcademicReveal className="space-y-3 border-b border-[#641E32]/12 pb-6">
+        <div className="flex items-center gap-2 text-[#8C6535]">
           <FileText className="w-5 h-5" />
           <span className="text-xs font-semibold uppercase tracking-[0.14em]">Portal Governance</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-bold font-display text-[#123D32] dark:text-[#F5F1E7] tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-bold font-display text-[#451322] tracking-tight">
           Terms & Conditions
         </h1>
-        <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8]">
+        <p className="text-sm text-[#5E4D54]">
           KUST University Complaint Management System · Acceptable Use & Portal Policies
         </p>
       </AcademicReveal>
@@ -124,10 +124,10 @@ export function TermsPage({ onNavigate }: { onNavigate: (path: PublicRoutePath) 
       <div className="space-y-5">
         {sections.map((sec) => (
           <section key={sec.title} className="royal-glass rounded-2xl p-6 space-y-2">
-            <h2 className="text-base font-bold font-display text-[#18251F] dark:text-[#F5F1E7]">
+            <h2 className="text-base font-bold font-display text-[#451322]">
               {sec.title}
             </h2>
-            <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8] leading-relaxed">{sec.body}</p>
+            <p className="text-sm text-[#5E4D54] leading-relaxed">{sec.body}</p>
           </section>
         ))}
       </div>
@@ -136,7 +136,7 @@ export function TermsPage({ onNavigate }: { onNavigate: (path: PublicRoutePath) 
         <button
           type="button"
           onClick={() => onNavigate('/privacy')}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#123D32] dark:text-[#D6B66B] hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#641E32] hover:underline"
         >
           <span>View Privacy Policy</span>
           <ArrowRight className="w-4 h-4" />
@@ -144,7 +144,7 @@ export function TermsPage({ onNavigate }: { onNavigate: (path: PublicRoutePath) 
         <button
           type="button"
           onClick={() => onNavigate('/guidelines')}
-          className="text-sm font-medium text-[#4C5E55] dark:text-[#A9B7A8] hover:underline"
+          className="text-sm font-medium text-[#5E4D54] hover:underline"
         >
           Read Complaint Guidelines
         </button>

@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
@@ -7,24 +6,23 @@
     --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-    --kust-emerald: #123D32;
-    --kust-emerald-hover: #0D2E26;
-    --kust-emerald-soft: #1B5445;
-    --kust-gold: #D6B66B;
-    --kust-gold-deep: #9A792F;
-    --kust-ivory: #F5F1E7;
-    --kust-charcoal: #18251F;
-    --kust-sage: #A9B7A8;
+    --kust-bg: #F4EBDD;
+    --kust-primary: #641E32;
+    --kust-primary-hover: #4E1626;
+    --kust-primary-soft: #7C2840;
+    --kust-gold: #D4AF7F;
+    --kust-gold-deep: #8C6535;
+    --kust-card: #FFFFFF;
+    --kust-heading: #451322;
+    --kust-text: #30252A;
+    --kust-text-muted: #5E4D54;
+    --kust-text-subtle: #6E5B63;
   }
 
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     color-scheme: light;
-  }
-
-  html.dark {
-    color-scheme: dark;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -46,89 +44,54 @@
 
 /* Royal Academic 3D Glass Surfaces */
 .royal-glass {
-  background: rgba(255, 255, 255, 0.84);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(18, 61, 50, 0.11);
+  border: 1px solid rgba(212, 175, 127, 0.36);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.78),
-    0 10px 30px -14px rgba(18, 61, 50, 0.12),
-    0 2px 6px -2px rgba(24, 37, 31, 0.05);
-}
-
-.dark .royal-glass {
-  background: rgba(24, 37, 31, 0.82);
-  border: 1px solid rgba(214, 182, 107, 0.18);
-  box-shadow:
-    inset 0 1px 0 rgba(214, 182, 107, 0.14),
-    0 18px 40px -16px rgba(0, 0, 0, 0.55);
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 14px 34px -14px rgba(69, 19, 34, 0.14),
+    0 4px 10px -3px rgba(48, 37, 42, 0.05);
+  transition: box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1), border-color 220ms ease;
 }
 
 .royal-glass-subtle {
-  background: rgba(255, 255, 255, 0.68);
+  background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(18, 61, 50, 0.1);
-}
-
-.dark .royal-glass-subtle {
-  background: rgba(24, 37, 31, 0.66);
-  border: 1px solid rgba(169, 183, 168, 0.16);
+  border: 1px solid rgba(212, 175, 127, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 6px 18px -12px rgba(69, 19, 34, 0.12);
 }
 
 .emerald-panel {
-  background: linear-gradient(140deg, #123D32 0%, #0E3128 55%, #18251F 100%);
-  border: 1px solid rgba(214, 182, 107, 0.28);
+  background: linear-gradient(135deg, #641E32 0%, #451322 58%, #2E0B15 100%);
+  border: 1px solid rgba(212, 175, 127, 0.36);
   box-shadow:
-    inset 0 1px 0 rgba(214, 182, 107, 0.24),
-    0 20px 44px -18px rgba(18, 61, 50, 0.45);
-}
-
-.dark .emerald-panel {
-  background: linear-gradient(140deg, #144236 0%, #102C24 55%, #0B1511 100%);
-  border: 1px solid rgba(214, 182, 107, 0.24);
-  box-shadow:
-    inset 0 1px 0 rgba(214, 182, 107, 0.2),
-    0 24px 50px -18px rgba(0, 0, 0, 0.65);
+    inset 0 1px 0 rgba(212, 175, 127, 0.28),
+    0 22px 46px -18px rgba(69, 19, 34, 0.48);
 }
 
 /* Subtle architectural grid texture */
 .academic-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(18, 61, 50, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(18, 61, 50, 0.045) 1px, transparent 1px);
-  background-size: 44px 44px;
-}
-
-.dark .academic-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(214, 182, 107, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(214, 182, 107, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(100, 30, 50, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(100, 30, 50, 0.045) 1px, transparent 1px);
   background-size: 44px 44px;
 }
 
 /* Shared Royal Academic form control focus ring */
 .royal-input {
-  border-color: rgba(18, 61, 50, 0.18);
+  border-color: rgba(100, 30, 50, 0.2);
   background-color: #FFFFFF;
-  color: #18251F;
-}
-
-.dark .royal-input {
-  border-color: rgba(169, 183, 168, 0.2);
-  background-color: #0F1A15;
-  color: #F5F1E7;
+  color: #30252A;
 }
 
 .royal-input:focus {
   outline: none;
-  border-color: #123D32;
-  box-shadow: 0 0 0 3px rgba(18, 61, 50, 0.15);
-}
-
-.dark .royal-input:focus {
-  border-color: #D6B66B;
-  box-shadow: 0 0 0 3px rgba(214, 182, 107, 0.18);
+  border-color: #641E32;
+  box-shadow: 0 0 0 3px rgba(100, 30, 50, 0.15);
 }
 
 /* 3D Perspective Helper */

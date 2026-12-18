@@ -183,17 +183,17 @@ export function StudentManagementPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold font-display text-[#123D32] dark:text-[#F5F1E7]">
+        <h1 className="text-2xl font-bold font-display text-[#451322]">
           Student Management
         </h1>
-        <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8] mt-1">
+        <p className="text-sm text-[#5E4D54] mt-1">
           View registered KUST students, manage account status, and grant verified Administrator permissions.
         </p>
       </div>
 
       <div className="royal-glass rounded-2xl p-4 flex flex-col sm:flex-row gap-3">
         <div className="flex-1 relative">
-          <Search className="w-4 h-4 text-[#55665D] dark:text-[#A9B7A8] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#6E5B63] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
@@ -229,7 +229,7 @@ export function StudentManagementPage({
 
       <div className="royal-glass rounded-2xl overflow-hidden">
         {students.length === 0 ? (
-          <div className="py-16 text-center text-sm text-[#55665D] dark:text-[#A9B7A8]">
+          <div className="py-16 text-center text-sm text-[#6E5B63]">
             No student accounts match your filter.
           </div>
         ) : (
@@ -237,7 +237,7 @@ export function StudentManagementPage({
             <div className="hidden lg:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#123D32]/12 dark:border-[#D6B66B]/15 bg-[#123D32]/5 dark:bg-[#0D1612]/50 text-xs font-semibold text-[#4C5E55] dark:text-[#A9B7A8]">
+                  <tr className="border-b border-[#641E32]/12 bg-[#641E32]/5 text-xs font-semibold text-[#5E4D54]">
                     <th className="py-3 px-4">Student</th>
                     <th className="py-3 px-4">Student ID</th>
                     <th className="py-3 px-4">Department</th>
@@ -246,28 +246,28 @@ export function StudentManagementPage({
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#123D32]/10 dark:divide-[#D6B66B]/12 text-sm">
+                <tbody className="divide-y divide-[#641E32]/10 text-sm">
                   {students.map((s) => {
                     const verInfo = getStudentVerificationLabel(s.studentVerificationStatus);
                     return (
-                    <tr key={s.uid} className="hover:bg-[#123D32]/5 dark:hover:bg-[#1E2E27]/60">
+                    <tr key={s.uid} className="hover:bg-[#641E32]/5">
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
                           <AvatarInitials name={s.fullName} size="sm" />
                           <div>
-                            <p className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+                            <p className="text-xs font-semibold text-[#30252A]">
                               {s.fullName}
                             </p>
-                            <p className="text-[11px] text-[#55665D] dark:text-[#A9B7A8]">
+                            <p className="text-[11px] text-[#6E5B63]">
                               {s.email}
                             </p>
                           </div>
                         </div>
                       </td>
-                      <td className="py-3 px-4 font-mono text-xs text-[#123D32] dark:text-[#D6B66B] font-semibold">
+                      <td className="py-3 px-4 font-mono text-xs text-[#641E32] font-semibold">
                         {s.studentId || '—'}
                       </td>
-                      <td className="py-3 px-4 text-xs text-[#4C5E55] dark:text-[#C5D1C5]">
+                      <td className="py-3 px-4 text-xs text-[#5E4D54]">
                         {s.department || '—'}
                       </td>
                       <td className="py-3 px-4 text-xs">
@@ -283,7 +283,7 @@ export function StudentManagementPage({
                           <button
                             type="button"
                             onClick={() => setViewStudent(s)}
-                            className="p-1.5 rounded-lg border border-[#123D32]/20 dark:border-[#D6B66B]/25 text-[#4C5E55] dark:text-[#C5D1C5] hover:bg-white dark:hover:bg-[#1E2E27]"
+                            className="p-1.5 rounded-lg border border-[#641E32]/20 text-[#5E4D54] hover:bg-white"
                             title="View Details"
                           >
                             <Eye className="w-3.5 h-3.5" />
@@ -291,7 +291,7 @@ export function StudentManagementPage({
                           <button
                             type="button"
                             onClick={() => openEdit(s)}
-                            className="p-1.5 rounded-lg border border-[#123D32]/20 dark:border-[#D6B66B]/25 text-[#4C5E55] dark:text-[#C5D1C5] hover:bg-white dark:hover:bg-[#1E2E27]"
+                            className="p-1.5 rounded-lg border border-[#641E32]/20 text-[#5E4D54] hover:bg-white"
                             title="Edit Student"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
@@ -301,7 +301,7 @@ export function StudentManagementPage({
                             <button
                               type="button"
                               onClick={() => setGrantAdminTarget(s)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] text-xs font-semibold hover:bg-[#0D2E26] dark:hover:bg-[#E2C682]"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#641E32] text-[#FFFFFF] text-xs font-semibold hover:bg-[#4E1626]"
                             >
                               <ShieldPlus className="w-3.5 h-3.5" />
                               Grant Admin
@@ -319,7 +319,7 @@ export function StudentManagementPage({
                                   desc: `Suspend ${s.fullName}? Suspended students cannot submit new complaints while retaining their existing records.`,
                                 })
                               }
-                              className="p-1.5 rounded-lg text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/30"
+                              className="p-1.5 rounded-lg text-amber-600 hover:bg-amber-50"
                               title="Suspend Student"
                             >
                               <UserX className="w-3.5 h-3.5" />
@@ -335,7 +335,7 @@ export function StudentManagementPage({
                                   desc: `Restore active portal access for ${s.fullName}?`,
                                 })
                               }
-                              className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
+                              className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50"
                               title="Activate / Restore Student"
                             >
                               {s.accountStatus === 'deleted' ? (
@@ -357,7 +357,7 @@ export function StudentManagementPage({
                                   desc: `Soft-delete ${s.fullName}? Associated complaint history and audit logs will be preserved safely.`,
                                 })
                               }
-                              className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                              className="p-1.5 rounded-lg text-red-600 hover:bg-red-50"
                               title="Soft-Delete Student"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -373,7 +373,7 @@ export function StudentManagementPage({
             </div>
 
             {/* Mobile Cards */}
-            <div className="lg:hidden divide-y divide-[#123D32]/12 dark:divide-[#D6B66B]/12">
+            <div className="lg:hidden divide-y divide-[#641E32]/12">
               {students.map((s) => {
                 const verInfo = getStudentVerificationLabel(s.studentVerificationStatus);
                 return (
@@ -382,16 +382,16 @@ export function StudentManagementPage({
                     <div className="flex items-center gap-3 min-w-0">
                       <AvatarInitials name={s.fullName} size="sm" />
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#18251F] dark:text-[#F5F1E7] truncate">
+                        <p className="text-sm font-semibold text-[#30252A] truncate">
                           {s.fullName}
                         </p>
-                        <p className="text-xs text-[#55665D] dark:text-[#A9B7A8] truncate">{s.email}</p>
+                        <p className="text-xs text-[#6E5B63] truncate">{s.email}</p>
                       </div>
                     </div>
                     <AccountStatusText status={s.accountStatus} />
                   </div>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#4C5E55] dark:text-[#C5D1C5]">
-                    <span className="font-mono font-semibold text-[#123D32] dark:text-[#D6B66B]">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#5E4D54]">
+                    <span className="font-mono font-semibold text-[#641E32]">
                       {s.studentId || 'No Student ID'}
                     </span>
                     <span>·</span>
@@ -403,14 +403,14 @@ export function StudentManagementPage({
                     <button
                       type="button"
                       onClick={() => setViewStudent(s)}
-                      className="px-3 py-1.5 rounded-xl border border-[#123D32]/20 dark:border-[#D6B66B]/25 text-xs font-medium"
+                      className="px-3 py-1.5 rounded-xl border border-[#641E32]/20 text-xs font-medium"
                     >
                       Details
                     </button>
                     <button
                       type="button"
                       onClick={() => openEdit(s)}
-                      className="px-3 py-1.5 rounded-xl border border-[#123D32]/20 dark:border-[#D6B66B]/25 text-xs font-medium"
+                      className="px-3 py-1.5 rounded-xl border border-[#641E32]/20 text-xs font-medium"
                     >
                       Edit
                     </button>
@@ -418,7 +418,7 @@ export function StudentManagementPage({
                       <button
                         type="button"
                         onClick={() => setGrantAdminTarget(s)}
-                        className="px-3 py-1.5 rounded-xl bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] text-xs font-semibold"
+                        className="px-3 py-1.5 rounded-xl bg-[#641E32] text-[#FFFFFF] text-xs font-semibold"
                       >
                         Grant Admin Access
                       </button>
@@ -443,8 +443,8 @@ export function StudentManagementPage({
             <div className="flex items-center gap-3">
               <AvatarInitials name={viewStudent.fullName} size="lg" />
               <div>
-                <p className="font-semibold text-[#18251F] dark:text-[#F5F1E7]">{viewStudent.fullName}</p>
-                <p className="text-xs text-[#55665D] dark:text-[#A9B7A8]">{viewStudent.email}</p>
+                <p className="font-semibold text-[#30252A]">{viewStudent.fullName}</p>
+                <p className="text-xs text-[#6E5B63]">{viewStudent.email}</p>
                 <div className="flex items-center gap-2 mt-1">
                   <RoleText role={viewStudent.role} />
                   <span>·</span>
@@ -453,17 +453,17 @@ export function StudentManagementPage({
               </div>
             </div>
 
-            <dl className="grid grid-cols-2 gap-3 text-xs border-t border-[#123D32]/12 dark:border-[#D6B66B]/15 pt-3">
+            <dl className="grid grid-cols-2 gap-3 text-xs border-t border-[#641E32]/12 pt-3">
               <div>
-                <dt className="text-[#55665D] dark:text-[#A9B7A8]">Department</dt>
+                <dt className="text-[#6E5B63]">Department</dt>
                 <dd className="font-medium mt-0.5">{viewStudent.department || 'Not set'}</dd>
               </div>
               <div>
-                <dt className="text-[#55665D] dark:text-[#A9B7A8]">Student ID</dt>
+                <dt className="text-[#6E5B63]">Student ID</dt>
                 <dd className="font-mono font-medium mt-0.5">{viewStudent.studentId || 'Not set'}</dd>
               </div>
               <div>
-                <dt className="text-[#55665D] dark:text-[#A9B7A8]">ID Verification</dt>
+                <dt className="text-[#6E5B63]">ID Verification</dt>
                 <dd
                   className={`font-semibold mt-0.5 ${
                     getStudentVerificationLabel(viewStudent.studentVerificationStatus).cls
@@ -473,11 +473,11 @@ export function StudentManagementPage({
                 </dd>
               </div>
               <div>
-                <dt className="text-[#55665D] dark:text-[#A9B7A8]">Phone</dt>
+                <dt className="text-[#6E5B63]">Phone</dt>
                 <dd className="font-medium mt-0.5">{viewStudent.phone || 'Not set'}</dd>
               </div>
               <div>
-                <dt className="text-[#55665D] dark:text-[#A9B7A8]">Complaints Filed</dt>
+                <dt className="text-[#6E5B63]">Complaints Filed</dt>
                 <dd className="font-semibold tabular-nums mt-0.5">{viewStudentComplaints.length}</dd>
               </div>
             </dl>
@@ -547,14 +547,14 @@ export function StudentManagementPage({
             <button
               type="button"
               onClick={() => setEditStudent(null)}
-              className="px-4 py-2 rounded-xl border border-[#123D32]/20 dark:border-[#D6B66B]/25 text-xs font-medium"
+              className="px-4 py-2 rounded-xl border border-[#641E32]/20 text-xs font-medium"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="px-4 py-2 rounded-xl bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] text-xs font-semibold"
+              className="px-4 py-2 rounded-xl bg-[#641E32] text-[#FFFFFF] text-xs font-semibold"
             >
               {busy ? 'Saving…' : 'Save Student'}
             </button>

@@ -7,8 +7,6 @@ import {
   LogOut,
   AlertCircle,
   CheckCircle2,
-  Sun,
-  Moon,
   ShieldAlert,
   Loader2,
   ShieldCheck,
@@ -17,7 +15,6 @@ import {
   IdCard,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 import { isValidEmail } from '../lib/validation';
 import {
@@ -107,7 +104,7 @@ function getPasswordStrength(password: string): {
       label: 'Weak',
       score: Math.max(1, Math.min(2, score)),
       barColor: 'bg-red-500',
-      textColor: 'text-red-600 dark:text-red-400',
+      textColor: 'text-red-600',
     };
   }
   if (score === 3) {
@@ -115,14 +112,14 @@ function getPasswordStrength(password: string): {
       label: 'Fair',
       score: 3,
       barColor: 'bg-amber-500',
-      textColor: 'text-amber-600 dark:text-amber-400',
+      textColor: 'text-amber-600',
     };
   }
   return {
     label: 'Strong',
     score: 4,
-    barColor: 'bg-emerald-600 dark:bg-emerald-400',
-    textColor: 'text-emerald-700 dark:text-emerald-400',
+    barColor: 'bg-emerald-600',
+    textColor: 'text-emerald-700',
   };
 }
 
@@ -147,7 +144,6 @@ export function AuthPage({
     retryProfileSync,
     logout,
   } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const { showToast } = useToast();
 
   const departmentOptions = useMemo(
@@ -337,25 +333,25 @@ export function AuthPage({
   // Safe recovery state if Firebase Auth succeeded but Firestore user document creation failed
   if (firebaseUser && profileSyncError) {
     return (
-      <div className="min-h-screen bg-[#F5F1E7] dark:bg-[#0D1612] academic-grid-bg flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#F4EBDD] academic-grid-bg flex items-center justify-center p-4">
         <div className="max-w-md w-full royal-glass rounded-2xl p-6 sm:p-8 space-y-5">
-          <div className="w-12 h-12 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25 flex items-center justify-center">
+          <div className="w-12 h-12 rounded-xl bg-amber-500/15 text-amber-700 border border-amber-500/25 flex items-center justify-center">
             <ShieldAlert className="w-6 h-6" />
           </div>
           <div className="space-y-2">
-            <h1 className="text-xl font-bold font-display text-[#18251F] dark:text-[#F5F1E7]">
+            <h1 className="text-xl font-bold font-display text-[#451322]">
               Complete Account Setup
             </h1>
-            <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8] leading-relaxed">
+            <p className="text-sm text-[#5E4D54] leading-relaxed">
               Your authentication account (
-              <span className="font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+              <span className="font-semibold text-[#30252A]">
                 {firebaseUser.email}
               </span>
               ) is active, but your university profile record could not finish syncing to Firestore.
             </p>
           </div>
 
-          <div className="rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 p-3 text-xs text-red-700 dark:text-red-300 flex items-start gap-2">
+          <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 flex items-start gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error || profileSyncError}</span>
           </div>
@@ -376,7 +372,7 @@ export function AuthPage({
                   setLoading(false);
                 }
               }}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] text-sm font-semibold hover:bg-[#0D2E26] dark:hover:bg-[#E2C682] transition-colors disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#641E32] text-[#FFFFFF] text-sm font-semibold hover:bg-[#4E1626] transition-colors disabled:opacity-50"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
               Retry Profile Setup
@@ -385,7 +381,7 @@ export function AuthPage({
             <button
               type="button"
               onClick={() => void logout()}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium text-[#55665D] dark:text-[#A9B7A8] hover:text-[#18251F] dark:hover:text-[#F5F1E7]"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium text-[#6E5B63] hover:text-[#30252A]"
             >
               <LogOut className="w-3.5 h-3.5" />
               Sign out and return to login
@@ -397,27 +393,27 @@ export function AuthPage({
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F1E7] dark:bg-[#0D1612] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#F4EBDD] flex flex-col lg:flex-row">
       {/* Left Architectural Showcase Panel (Desktop Split-Screen) */}
-      <aside className="hidden lg:flex lg:w-[46%] xl:w-1/2 emerald-panel relative overflow-hidden flex-col justify-between p-10 xl:p-14 text-[#F5F1E7]">
+      <aside className="hidden lg:flex lg:w-[46%] xl:w-1/2 emerald-panel relative overflow-hidden flex-col justify-between p-10 xl:p-14 text-[#F4EBDD]">
         {/* Ambient Royal Gold light accents */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#D6B66B]/14 blur-3xl"
+          className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#D4AF7F]/14 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-[#1F6A56]/35 blur-3xl"
+          className="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-[#8C2D47]/35 blur-3xl"
         />
 
         {/* Crest & University Lockup */}
         <div className="relative z-10 flex items-center gap-3.5">
           <KustBrandMark className="w-11 h-11 shrink-0" />
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D6B66B]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D4AF7F]">
               Kohat University of Science and Technology
             </p>
-            <p className="text-sm font-bold font-display text-[#F5F1E7]">
+            <p className="text-sm font-bold font-display text-[#F4EBDD]">
               Complaint Management System
             </p>
           </div>
@@ -426,16 +422,16 @@ export function AuthPage({
         {/* Interactive 3D Campus Visual */}
         <div className="relative z-10 my-auto py-8 space-y-6">
           <Tilt3DCard maxTilt={5}>
-            <div className="rounded-2xl p-2 bg-white/8 border border-[#D6B66B]/25 backdrop-blur-md shadow-2xl">
+            <div className="rounded-2xl p-2 bg-white/8 border border-[#D4AF7F]/25 backdrop-blur-md shadow-2xl">
               <div className="relative h-60 xl:h-72 rounded-xl overflow-hidden">
                 <KustCampusImage className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0B1D17]/85 via-[#0B1D17]/20 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#290A13]/85 via-[#290A13]/20 to-transparent" />
                 <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D6B66B]">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D4AF7F]">
                       Official University Portal
                     </p>
-                    <h2 className="text-xl font-bold font-display text-[#F5F1E7] leading-snug">
+                    <h2 className="text-xl font-bold font-display text-[#F4EBDD] leading-snug">
                       Academic Grievance & Governance
                     </h2>
                   </div>
@@ -466,14 +462,14 @@ export function AuthPage({
               return (
                 <div
                   key={item.title}
-                  className="rounded-xl bg-white/7 border border-[#D6B66B]/18 backdrop-blur-sm px-4 py-3 flex items-start gap-3"
+                  className="rounded-xl bg-white/7 border border-[#D4AF7F]/18 backdrop-blur-sm px-4 py-3 flex items-start gap-3"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-[#D6B66B]/15 text-[#D6B66B] flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-8 h-8 rounded-lg bg-[#D4AF7F]/15 text-[#D4AF7F] flex items-center justify-center shrink-0 mt-0.5">
                     <Icon className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#F5F1E7] font-display">{item.title}</p>
-                    <p className="text-xs text-[#C7D3C6] leading-relaxed mt-0.5">{item.desc}</p>
+                    <p className="text-xs font-bold text-[#F4EBDD] font-display">{item.title}</p>
+                    <p className="text-xs text-[#E6D8CE] leading-relaxed mt-0.5">{item.desc}</p>
                   </div>
                 </div>
               );
@@ -481,7 +477,7 @@ export function AuthPage({
           </div>
         </div>
 
-        <p className="relative z-10 text-xs text-[#A9B7A8]">
+        <p className="relative z-10 text-xs text-[#C7B2A8]">
           © {new Date().getFullYear()} Kohat University of Science & Technology · Student Affairs & Governance
         </p>
       </aside>
@@ -494,7 +490,7 @@ export function AuthPage({
             <button
               type="button"
               onClick={() => void logout()}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4C5E55] dark:text-[#A9B7A8] hover:text-[#123D32] dark:hover:text-[#D6B66B] transition-colors"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#5E4D54] hover:text-[#641E32] transition-colors"
             >
               <LogOut className="w-4 h-4" />
               <span>Sign Out</span>
@@ -503,31 +499,22 @@ export function AuthPage({
             <button
               type="button"
               onClick={onBackHome}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4C5E55] dark:text-[#A9B7A8] hover:text-[#123D32] dark:hover:text-[#D6B66B] transition-colors"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#5E4D54] hover:text-[#641E32] transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back to KUST Home</span>
             </button>
           )}
-
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-[#123D32]/15 dark:border-[#D6B66B]/22 bg-white/80 dark:bg-[#18251F]/80 text-[#123D32] dark:text-[#D6B66B] hover:bg-white dark:hover:bg-[#1E2E27] transition-colors"
-            aria-label="Toggle theme"
-          >
-            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
         </div>
 
         {/* Mobile Compact Campus Header Banner */}
         <div className="lg:hidden max-w-md w-full mx-auto mt-2">
-          <div className="emerald-panel rounded-2xl p-3 flex items-center gap-3.5 text-[#F5F1E7]">
-            <div className="w-16 h-12 rounded-xl overflow-hidden shrink-0 border border-[#D6B66B]/25">
+          <div className="emerald-panel rounded-2xl p-3 flex items-center gap-3.5 text-[#F4EBDD]">
+            <div className="w-16 h-12 rounded-xl overflow-hidden shrink-0 border border-[#D4AF7F]/25">
               <KustCampusImage className="w-full h-full object-cover" />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#D6B66B] truncate">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#D4AF7F] truncate">
                 Kohat University of Science & Technology
               </p>
               <p className="text-sm font-bold font-display truncate">
@@ -544,12 +531,12 @@ export function AuthPage({
               <div className="flex items-center gap-2.5">
                 <KustBrandMark className="w-9 h-9 shrink-0" />
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9A792F] dark:text-[#D6B66B]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8C6535]">
                     KUST University Portal
                   </p>
                 </div>
               </div>
-              <h1 className="text-2xl font-bold font-display text-[#123D32] dark:text-[#F5F1E7]">
+              <h1 className="text-2xl font-bold font-display text-[#451322]">
                 {mode === 'complete_profile'
                   ? 'Complete Student Information'
                   : mode === 'login'
@@ -558,7 +545,7 @@ export function AuthPage({
                   ? 'Create Student Account'
                   : 'Reset your password'}
               </h1>
-              <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8]">
+              <p className="text-sm text-[#5E4D54]">
                 {mode === 'complete_profile'
                   ? 'Provide your official KUST Student ID and Department to activate dashboard access.'
                   : mode === 'login'
@@ -570,9 +557,9 @@ export function AuthPage({
             </div>
 
             {mode === 'complete_profile' && firebaseUser && (
-              <div className="rounded-xl border border-[#123D32]/15 dark:border-[#D6B66B]/22 bg-[#123D32]/5 dark:bg-[#0D1612]/60 px-3.5 py-2.5 text-xs flex items-center justify-between gap-2">
-                <span className="text-[#55665D] dark:text-[#A9B7A8]">Signed in as</span>
-                <span className="font-semibold text-[#18251F] dark:text-[#F5F1E7] truncate">
+              <div className="rounded-xl border border-[#641E32]/15 bg-[#641E32]/5 px-3.5 py-2.5 text-xs flex items-center justify-between gap-2">
+                <span className="text-[#6E5B63]">Signed in as</span>
+                <span className="font-semibold text-[#30252A] truncate">
                   {profile?.email || firebaseUser.email}
                 </span>
               </div>
@@ -580,7 +567,7 @@ export function AuthPage({
 
             {(mode === 'login' || mode === 'signup') && (
               <>
-                <div className="flex items-center gap-1 p-1 rounded-xl bg-[#123D32]/8 dark:bg-[#0D1612]/70 border border-[#123D32]/10 dark:border-[#D6B66B]/15">
+                <div className="flex items-center gap-1 p-1 rounded-xl bg-[#641E32]/8 border border-[#641E32]/10">
                   <button
                     type="button"
                     onClick={() => {
@@ -590,8 +577,8 @@ export function AuthPage({
                     }}
                     className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-colors ${
                       mode === 'login'
-                        ? 'bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] shadow-xs'
-                        : 'text-[#4C5E55] dark:text-[#A9B7A8] hover:text-[#18251F] dark:hover:text-[#F5F1E7]'
+                        ? 'bg-[#641E32] text-[#FFFFFF] shadow-xs'
+                        : 'text-[#5E4D54] hover:text-[#30252A]'
                     }`}
                   >
                     Sign In
@@ -605,8 +592,8 @@ export function AuthPage({
                     }}
                     className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-colors ${
                       mode === 'signup'
-                        ? 'bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] shadow-xs'
-                        : 'text-[#4C5E55] dark:text-[#A9B7A8] hover:text-[#18251F] dark:hover:text-[#F5F1E7]'
+                        ? 'bg-[#641E32] text-[#FFFFFF] shadow-xs'
+                        : 'text-[#5E4D54] hover:text-[#30252A]'
                     }`}
                   >
                     Student Sign Up
@@ -617,7 +604,7 @@ export function AuthPage({
                   type="button"
                   disabled={loading}
                   onClick={() => void handleGoogleAuth()}
-                  className="w-full inline-flex items-center justify-center gap-3 px-4 py-2.5 rounded-xl border border-[#123D32]/18 dark:border-[#D6B66B]/22 bg-white/85 dark:bg-[#121D18] text-sm font-semibold text-[#18251F] dark:text-[#F5F1E7] hover:bg-white dark:hover:bg-[#18251F] transition-colors disabled:opacity-50"
+                  className="w-full inline-flex items-center justify-center gap-3 px-4 py-2.5 rounded-xl border border-[#641E32]/18 bg-white/85 text-sm font-semibold text-[#30252A] hover:bg-white transition-colors disabled:opacity-50"
                 >
                   {loading ? (
                     <Loader2 className="w-4 h-4 animate-spin shrink-0" />
@@ -645,24 +632,24 @@ export function AuthPage({
                 </button>
 
                 <div className="relative flex items-center justify-center">
-                  <div className="border-t border-[#123D32]/12 dark:border-[#D6B66B]/18 w-full" />
-                  <span className="px-3 text-xs text-[#55665D] dark:text-[#A9B7A8] whitespace-nowrap">
+                  <div className="border-t border-[#641E32]/12 w-full" />
+                  <span className="px-3 text-xs text-[#6E5B63] whitespace-nowrap">
                     or with email
                   </span>
-                  <div className="border-t border-[#123D32]/12 dark:border-[#D6B66B]/18 w-full" />
+                  <div className="border-t border-[#641E32]/12 w-full" />
                 </div>
               </>
             )}
 
             {error && (
-              <div className="rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 p-3 text-xs text-red-700 dark:text-red-300 flex items-start gap-2 leading-relaxed">
+              <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 flex items-start gap-2 leading-relaxed">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
             )}
 
             {notice && (
-              <div className="rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/40 p-3 text-xs text-emerald-700 dark:text-emerald-300 flex items-start gap-2 leading-relaxed">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700 flex items-start gap-2 leading-relaxed">
                 <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{notice}</span>
               </div>
@@ -672,7 +659,7 @@ export function AuthPage({
               {(mode === 'signup' || mode === 'complete_profile') && (
                 <>
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+                    <label className="block text-xs font-semibold text-[#30252A]">
                       Full Name <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -689,7 +676,7 @@ export function AuthPage({
                   <div className="space-y-1.5">
                     <label
                       htmlFor="kust-signup-department"
-                      className="block text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]"
+                      className="block text-xs font-semibold text-[#30252A]"
                     >
                       Department <span className="text-red-500">*</span>
                     </label>
@@ -708,17 +695,17 @@ export function AuthPage({
 
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <label className="block text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+                      <label className="block text-xs font-semibold text-[#30252A]">
                         Student ID <span className="text-red-500">*</span>
                       </label>
                       {selectedDeptRule && (
-                        <span className="text-[11px] font-mono text-[#9A792F] dark:text-[#D6B66B]">
+                        <span className="text-[11px] font-mono text-[#8C6535]">
                           Prefix: {selectedDeptRule.prefixes.join(' / ')}
                         </span>
                       )}
                     </div>
                     <div className="relative">
-                      <IdCard className="w-4 h-4 text-[#9A792F] dark:text-[#D6B66B] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <IdCard className="w-4 h-4 text-[#8C6535] absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         required
@@ -731,7 +718,7 @@ export function AuthPage({
                         className="w-full rounded-xl border pl-10 pr-3.5 py-2.5 text-sm font-mono uppercase royal-input"
                       />
                     </div>
-                    <p className="text-[11px] text-[#55665D] dark:text-[#A9B7A8]">
+                    <p className="text-[11px] text-[#6E5B63]">
                       {selectedDeptRule
                         ? `Example for ${selectedDeptRule.name}: ${selectedDeptRule.exampleId}`
                         : 'Select your department first, then enter your university registration ID.'}
@@ -742,7 +729,7 @@ export function AuthPage({
 
               {mode !== 'complete_profile' && (
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+                  <label className="block text-xs font-semibold text-[#30252A]">
                     Email Address {mode === 'signup' && <span className="text-red-500">*</span>}
                   </label>
                   <input
@@ -760,7 +747,7 @@ export function AuthPage({
               {(mode === 'login' || mode === 'signup') && (
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <label className="block text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+                    <label className="block text-xs font-semibold text-[#30252A]">
                       Password {mode === 'signup' && <span className="text-red-500">*</span>}
                     </label>
                     {mode === 'login' && (
@@ -771,7 +758,7 @@ export function AuthPage({
                           setError('');
                           setNotice('');
                         }}
-                        className="text-xs text-[#123D32] dark:text-[#D6B66B] hover:underline font-semibold"
+                        className="text-xs text-[#641E32] hover:underline font-semibold"
                       >
                         Forgot password?
                       </button>
@@ -790,7 +777,7 @@ export function AuthPage({
                     <button
                       type="button"
                       onClick={() => setShowPassword((p) => !p)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#55665D] dark:text-[#A9B7A8] hover:text-[#123D32] dark:hover:text-[#F5F1E7] p-1"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6E5B63] hover:text-[#641E32] p-1"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -806,13 +793,13 @@ export function AuthPage({
                             className={`h-1 rounded-full transition-colors ${
                               idx <= strength.score
                                 ? strength.barColor
-                                : 'bg-[#123D32]/15 dark:bg-[#D6B66B]/15'
+                                : 'bg-[#641E32]/15'
                             }`}
                           />
                         ))}
                       </div>
                       <div className="flex items-center justify-between text-[11px]">
-                        <span className="text-[#55665D] dark:text-[#A9B7A8]">
+                        <span className="text-[#6E5B63]">
                           Use 8+ chars with letters & numbers
                         </span>
                         <span className={`font-semibold ${strength.textColor}`}>{strength.label}</span>
@@ -824,7 +811,7 @@ export function AuthPage({
 
               {mode === 'signup' && (
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+                  <label className="block text-xs font-semibold text-[#30252A]">
                     Confirm Password <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -842,7 +829,7 @@ export function AuthPage({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] text-sm font-semibold hover:bg-[#0D2E26] dark:hover:bg-[#E2C682] transition-colors disabled:opacity-50 shadow-sm"
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#641E32] text-[#FFFFFF] text-sm font-semibold hover:bg-[#4E1626] transition-colors disabled:opacity-50 shadow-sm"
               >
                 {loading && <Loader2 className="w-4 h-4 animate-spin shrink-0" />}
                 <span>
@@ -868,7 +855,7 @@ export function AuthPage({
                 <button
                   type="button"
                   onClick={() => void logout()}
-                  className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[#4C5E55] dark:text-[#A9B7A8] hover:underline pt-1"
+                  className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[#5E4D54] hover:underline pt-1"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   Sign out and use another account
@@ -883,7 +870,7 @@ export function AuthPage({
                     setError('');
                     setNotice('');
                   }}
-                  className="w-full text-center text-xs font-medium text-[#4C5E55] dark:text-[#A9B7A8] hover:underline pt-1"
+                  className="w-full text-center text-xs font-medium text-[#5E4D54] hover:underline pt-1"
                 >
                   Return to Sign In
                 </button>
@@ -892,7 +879,7 @@ export function AuthPage({
           </div>
         </div>
 
-        <p className="text-center text-xs text-[#55665D] dark:text-[#A9B7A8] py-2">
+        <p className="text-center text-xs text-[#6E5B63] py-2">
           KUST University Complaint Management System · Secured by Firebase Authentication
         </p>
       </main>

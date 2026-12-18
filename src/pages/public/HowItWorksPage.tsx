@@ -15,13 +15,13 @@ export function HowItWorksPage({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-14">
       <AcademicReveal className="max-w-3xl space-y-4">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9A792F] dark:text-[#D6B66B]">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8C6535]">
           Process & Workflow
         </p>
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-display text-[#123D32] dark:text-[#F5F1E7] tracking-tight">
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-display text-[#451322] tracking-tight">
           How the KUST Complaint Management System Works
         </h1>
-        <p className="text-base text-[#4C5E55] dark:text-[#A9B7A8] leading-relaxed">
+        <p className="text-base text-[#5E4D54] leading-relaxed">
           From initial student authentication to audited administrative resolution, every complaint follows a clear nine-stage digital lifecycle.
         </p>
       </AcademicReveal>
@@ -34,28 +34,28 @@ export function HowItWorksPage({
               <div className="royal-glass rounded-2xl p-6 flex flex-col justify-between gap-4 h-full">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-bold text-[#9A792F] dark:text-[#D6B66B] tabular-nums">
+                    <span className="font-mono text-xs font-bold text-[#8C6535] tabular-nums">
                       STEP {String(item.step).padStart(2, '0')}
                     </span>
-                    <span className="text-[11px] font-medium text-[#55665D] dark:text-[#A9B7A8]">
+                    <span className="text-[11px] font-medium text-[#6E5B63]">
                       {item.actor}
                     </span>
                   </div>
-                  <h2 className="text-base font-bold font-display text-[#18251F] dark:text-[#F5F1E7]">
+                  <h2 className="text-base font-bold font-display text-[#451322]">
                     {item.title}
                   </h2>
-                  <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8] leading-relaxed">
+                  <p className="text-sm text-[#5E4D54] leading-relaxed">
                     {item.summary}
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-[#123D32]/10 dark:border-[#D6B66B]/12 flex items-center justify-between text-xs">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#1E7A56] dark:text-emerald-400">
+                <div className="pt-3 border-t border-[#641E32]/10 flex items-center justify-between text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#641E32]">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     {item.statusTag}
                   </span>
                   {item.step < WORKFLOW_STEPS.length && (
-                    <ArrowRight className="w-3.5 h-3.5 text-[#9A792F] dark:text-[#D6B66B]" />
+                    <ArrowRight className="w-3.5 h-3.5 text-[#8C6535]" />
                   )}
                 </div>
               </div>
@@ -67,10 +67,10 @@ export function HowItWorksPage({
       {/* Interactive Flowchart Diagram */}
       <section className="space-y-4">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold font-display text-[#123D32] dark:text-[#F5F1E7]">
+          <h2 className="text-2xl sm:text-3xl font-bold font-display text-[#451322]">
             Interactive Architecture & Lifecycle Diagrams
           </h2>
-          <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8] mt-1">
+          <p className="text-sm text-[#5E4D54] mt-1">
             Switch tabs below to inspect student submission, administrative resolution, and role-based security verification.
           </p>
         </div>
@@ -80,10 +80,10 @@ export function HowItWorksPage({
       {/* Bottom CTA */}
       <section className="emerald-panel rounded-2xl p-7 sm:p-9 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
         <div className="space-y-1.5">
-          <h2 className="text-xl font-bold font-display text-[#F5F1E7]">
+          <h2 className="text-xl font-bold font-display text-[#F4EBDD]">
             Ready to submit a concern?
           </h2>
-          <p className="text-sm text-[#C7D3C6]">
+          <p className="text-sm text-[#E6D8CE]">
             Review the filing guidelines or open the Student Portal to get started.
           </p>
         </div>
@@ -91,14 +91,14 @@ export function HowItWorksPage({
           <button
             type="button"
             onClick={() => onNavigate('/guidelines')}
-            className="px-4 py-2.5 rounded-xl border border-[#D6B66B]/30 text-sm font-medium text-[#F5F1E7] hover:bg-white/10 transition-colors"
+            className="px-4 py-2.5 rounded-xl border border-[#D4AF7F]/30 text-sm font-medium text-[#F4EBDD] hover:bg-white/10 transition-colors"
           >
             Complaint Guidelines
           </button>
           <button
             type="button"
             onClick={onSubmitComplaint}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#D6B66B] text-[#18251F] text-sm font-semibold hover:bg-[#E2C682] transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#D4AF7F] text-[#451322] text-sm font-semibold hover:bg-[#E0C298] transition-colors"
           >
             <span>Submit a Complaint</span>
             <ArrowRight className="w-4 h-4" />

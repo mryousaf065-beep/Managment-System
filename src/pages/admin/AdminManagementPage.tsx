@@ -78,17 +78,17 @@ export function AdminManagementPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold font-display text-[#123D32] dark:text-[#F5F1E7]">
+        <h1 className="text-2xl font-bold font-display text-[#451322]">
           Administrator Access Management
         </h1>
-        <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8] mt-1">
+        <p className="text-sm text-[#5E4D54] mt-1">
           Audit active administrators, revoke admin privileges, and manage protected Super Admin ownership.
         </p>
       </div>
 
       <div className="royal-glass rounded-2xl p-4 flex items-center gap-3">
         <div className="flex-1 relative">
-          <Search className="w-4 h-4 text-[#55665D] dark:text-[#A9B7A8] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#6E5B63] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
@@ -103,7 +103,7 @@ export function AdminManagementPage({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#123D32]/12 dark:border-[#D6B66B]/15 bg-[#123D32]/5 dark:bg-[#0D1612]/50 text-xs font-semibold text-[#4C5E55] dark:text-[#A9B7A8]">
+              <tr className="border-b border-[#641E32]/12 bg-[#641E32]/5 text-xs font-semibold text-[#5E4D54]">
                 <th className="py-3 px-4">Administrator</th>
                 <th className="py-3 px-4">Role</th>
                 <th className="py-3 px-4">Department</th>
@@ -111,7 +111,7 @@ export function AdminManagementPage({
                 <th className="py-3 px-4 text-right">Governance Controls</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#123D32]/10 dark:divide-[#D6B66B]/12 text-sm">
+            <tbody className="divide-y divide-[#641E32]/10 text-sm">
               {admins.map((a) => {
                 const isSelf = a.uid === profile.uid;
                 const canRevoke =
@@ -119,22 +119,22 @@ export function AdminManagementPage({
                 const canPromoteSuper = isSuper && !isSelf && a.role === 'admin';
 
                 return (
-                  <tr key={a.uid} className="hover:bg-[#123D32]/5 dark:hover:bg-[#1E2E27]/60">
+                  <tr key={a.uid} className="hover:bg-[#641E32]/5">
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-3">
                         <AvatarInitials name={a.fullName} size="sm" />
                         <div>
-                          <p className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+                          <p className="text-xs font-semibold text-[#30252A]">
                             {a.fullName} {isSelf ? '(You)' : ''}
                           </p>
-                          <p className="text-[11px] text-[#55665D] dark:text-[#A9B7A8]">{a.email}</p>
+                          <p className="text-[11px] text-[#6E5B63]">{a.email}</p>
                         </div>
                       </div>
                     </td>
                     <td className="py-3 px-4">
                       <RoleText role={a.role} />
                     </td>
-                    <td className="py-3 px-4 text-xs text-[#4C5E55] dark:text-[#C5D1C5]">
+                    <td className="py-3 px-4 text-xs text-[#5E4D54]">
                       {a.department || 'Central Administration'}
                     </td>
                     <td className="py-3 px-4">
@@ -155,7 +155,7 @@ export function AdminManagementPage({
                                 tone: 'primary',
                               })
                             }
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D6B66B]/45 text-[#9A792F] dark:text-[#D6B66B] text-xs font-semibold hover:bg-[#D6B66B]/10"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D4AF7F]/45 text-[#8C6535] text-xs font-semibold hover:bg-[#D4AF7F]/10"
                           >
                             <Crown className="w-3.5 h-3.5" />
                             Make Super Admin
@@ -174,14 +174,14 @@ export function AdminManagementPage({
                                 tone: 'danger',
                               })
                             }
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 text-xs font-medium hover:bg-red-50 dark:hover:bg-red-950/30"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-red-200 text-red-600 text-xs font-medium hover:bg-red-50"
                           >
                             <ShieldOff className="w-3.5 h-3.5" />
                             Revoke Access
                           </button>
                         )}
                         {isSelf && (
-                          <span className="text-xs text-[#55665D] dark:text-[#A9B7A8]">Protected Self Session</span>
+                          <span className="text-xs text-[#6E5B63]">Protected Self Session</span>
                         )}
                       </div>
                     </td>
@@ -196,25 +196,25 @@ export function AdminManagementPage({
       {/* Role Change History */}
       <div className="royal-glass rounded-2xl p-5 space-y-4">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-[#9A792F] dark:text-[#D6B66B]" />
-          <h2 className="text-base font-bold font-display text-[#123D32] dark:text-[#F5F1E7]">
+          <ShieldCheck className="w-4 h-4 text-[#8C6535]" />
+          <h2 className="text-base font-bold font-display text-[#451322]">
             Role Change Audit History
           </h2>
         </div>
 
         {roleHistory.length === 0 ? (
-          <p className="text-xs text-[#55665D] dark:text-[#A9B7A8]">No role transitions logged yet.</p>
+          <p className="text-xs text-[#6E5B63]">No role transitions logged yet.</p>
         ) : (
-          <div className="divide-y divide-[#123D32]/10 dark:divide-[#D6B66B]/12">
+          <div className="divide-y divide-[#641E32]/10">
             {roleHistory.slice(0, 15).map((item) => (
               <div key={item.id} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
                 <div>
-                  <span className="font-mono font-semibold text-[#123D32] dark:text-[#D6B66B] mr-2">
+                  <span className="font-mono font-semibold text-[#641E32] mr-2">
                     {item.actionType}
                   </span>
-                  <span className="text-[#4C5E55] dark:text-[#C5D1C5]">{item.description}</span>
+                  <span className="text-[#5E4D54]">{item.description}</span>
                 </div>
-                <span className="text-[#55665D] dark:text-[#A9B7A8] font-mono tabular-nums shrink-0">
+                <span className="text-[#6E5B63] font-mono tabular-nums shrink-0">
                   {item.createdAt ? item.createdAt.toLocaleString() : ''}
                 </span>
               </div>

@@ -55,22 +55,22 @@ export function RecycleBinPage({ deletedComplaints }: { deletedComplaints: Compl
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#18251F] dark:text-[#F5F1E7]">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#451322]">
           Deleted Complaints / Recycle Bin
         </h1>
-        <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8] mt-1">
+        <p className="text-sm text-[#5E4D54] mt-1">
           Soft-deleted complaints remain recoverable here until permanently purged by an authorized administrator.
         </p>
       </div>
 
-      <div className="royal-glass rounded-2xl divide-y divide-[#123D32]/10 dark:divide-[#D6B66B]/15 overflow-hidden">
+      <div className="royal-glass rounded-2xl divide-y divide-[#641E32]/10 overflow-hidden">
         {deletedComplaints.length === 0 ? (
           <div className="py-16 text-center space-y-2">
-            <Archive className="w-8 h-8 text-[#9A792F]/50 dark:text-[#D6B66B]/50 mx-auto" />
-            <p className="text-sm font-medium text-[#18251F] dark:text-[#F5F1E7]">
+            <Archive className="w-8 h-8 text-[#8C6535]/50 mx-auto" />
+            <p className="text-sm font-medium text-[#30252A]">
               Recycle Bin is empty
             </p>
-            <p className="text-xs text-[#4C5E55] dark:text-[#A9B7A8]">
+            <p className="text-xs text-[#5E4D54]">
               Soft-deleted complaints will appear here with restore options.
             </p>
           </div>
@@ -78,23 +78,23 @@ export function RecycleBinPage({ deletedComplaints }: { deletedComplaints: Compl
           deletedComplaints.map((c) => (
             <div
               key={c.complaintId}
-              className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#123D32]/[0.025] dark:hover:bg-[#D6B66B]/[0.03] transition-colors"
+              className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#641E32]/[0.025] transition-colors"
             >
               <div className="space-y-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="font-mono font-semibold text-[#123D32] dark:text-[#D6B66B] tabular-nums">
+                  <span className="font-mono font-semibold text-[#641E32] tabular-nums">
                     {c.trackingId}
                   </span>
                   <StatusIndicator status={c.status} />
-                  <span className="text-[#A9B7A8]">·</span>
-                  <span className="text-[#4C5E55] dark:text-[#A9B7A8] tabular-nums">
+                  <span className="text-[#C7B2A8]">·</span>
+                  <span className="text-[#5E4D54] tabular-nums">
                     Deleted {c.deletedAt ? c.deletedAt.toLocaleString() : 'recently'}
                   </span>
                 </div>
-                <p className="text-sm font-semibold text-[#18251F] dark:text-[#F5F1E7] truncate">
+                <p className="text-sm font-semibold text-[#30252A] truncate">
                   {c.title}
                 </p>
-                <p className="text-xs text-[#4C5E55] dark:text-[#A9B7A8]">
+                <p className="text-xs text-[#5E4D54]">
                   Student: {c.studentName} ({c.studentEmail}) · {c.departmentName}
                 </p>
               </div>
@@ -103,9 +103,9 @@ export function RecycleBinPage({ deletedComplaints }: { deletedComplaints: Compl
                 <button
                   type="button"
                   onClick={() => setRestoreTarget(c)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#123D32]/20 dark:border-[#D6B66B]/25 text-xs font-medium text-[#123D32] dark:text-[#F5F1E7] hover:bg-[#123D32]/10 dark:hover:bg-[#D6B66B]/10 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#641E32]/20 text-xs font-medium text-[#641E32] hover:bg-[#641E32]/10 transition-colors"
                 >
-                  <RotateCcw className="w-3.5 h-3.5 text-emerald-600 dark:text-[#D6B66B]" />
+                  <RotateCcw className="w-3.5 h-3.5 text-emerald-600" />
                   Restore
                 </button>
                 <button

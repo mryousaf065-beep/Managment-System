@@ -73,13 +73,13 @@ export function SupportPage({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-12">
       <AcademicReveal className="max-w-3xl space-y-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9A792F] dark:text-[#D6B66B]">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8C6535]">
           Student Assistance Center
         </p>
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-display text-[#123D32] dark:text-[#F5F1E7] tracking-tight">
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-display text-[#451322] tracking-tight">
           Help & Support
         </h1>
-        <p className="text-base text-[#4C5E55] dark:text-[#A9B7A8] leading-relaxed">
+        <p className="text-base text-[#5E4D54] leading-relaxed">
           Step-by-step guidance for accessing your KUST University portal account, filing complaints with evidence, and reaching support staff.
         </p>
       </AcademicReveal>
@@ -91,20 +91,20 @@ export function SupportPage({
             <Tilt3DCard key={card.title} maxTilt={4}>
               <div className="royal-glass rounded-2xl p-6 flex flex-col justify-between gap-5 h-full">
                 <div className="space-y-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#123D32]/10 dark:bg-[#D6B66B]/15 text-[#123D32] dark:text-[#D6B66B] flex items-center justify-center border border-[#123D32]/12 dark:border-[#D6B66B]/20">
+                  <div className="w-10 h-10 rounded-xl bg-[#641E32]/10 text-[#641E32] flex items-center justify-center border border-[#641E32]/12">
                     <Icon className="w-5 h-5" />
                   </div>
-                  <h2 className="text-base font-bold font-display text-[#18251F] dark:text-[#F5F1E7]">
+                  <h2 className="text-base font-bold font-display text-[#451322]">
                     {card.title}
                   </h2>
-                  <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8] leading-relaxed">
+                  <p className="text-sm text-[#5E4D54] leading-relaxed">
                     {card.desc}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={card.action}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#123D32] dark:text-[#D6B66B] hover:underline self-start"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#641E32] hover:underline self-start"
                 >
                   <span>{card.ctaLabel}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -118,13 +118,13 @@ export function SupportPage({
       {/* Contact Support Card */}
       <section className="emerald-panel rounded-2xl p-7 sm:p-9 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2 max-w-2xl">
-          <div className="flex items-center gap-2 text-[#D6B66B]">
+          <div className="flex items-center gap-2 text-[#D4AF7F]">
             <Mail className="w-5 h-5" />
-            <h2 className="text-xl font-bold font-display text-[#F5F1E7]">
+            <h2 className="text-xl font-bold font-display text-[#F4EBDD]">
               Still Need Direct Assistance?
             </h2>
           </div>
-          <p className="text-sm text-[#C7D3C6] leading-relaxed">
+          <p className="text-sm text-[#E6D8CE] leading-relaxed">
             If you cannot access your account or have a question not covered in the FAQ, send a direct inquiry to the KUST administrative desk.
           </p>
         </div>
@@ -132,14 +132,14 @@ export function SupportPage({
           <button
             type="button"
             onClick={() => onNavigate('/faq')}
-            className="px-4 py-2.5 rounded-xl border border-[#D6B66B]/30 text-sm font-medium text-[#F5F1E7] hover:bg-white/10 transition-colors"
+            className="px-4 py-2.5 rounded-xl border border-[#D4AF7F]/30 text-sm font-medium text-[#F4EBDD] hover:bg-white/10 transition-colors"
           >
             Browse FAQ
           </button>
           <button
             type="button"
             onClick={() => onNavigate('/contact')}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#D6B66B] text-[#18251F] text-sm font-semibold hover:bg-[#E2C682] transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#D4AF7F] text-[#451322] text-sm font-semibold hover:bg-[#E0C298] transition-colors"
           >
             <span>Contact Support Desk</span>
             <ArrowRight className="w-4 h-4" />

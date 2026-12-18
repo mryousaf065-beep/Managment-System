@@ -25,9 +25,9 @@ const STATUS_LABELS: Record<ContactMessageStatus, string> = {
 };
 
 const STATUS_TEXT_COLORS: Record<ContactMessageStatus, string> = {
-  new: 'text-[#123D32] dark:text-[#D6B66B]',
-  in_review: 'text-amber-700 dark:text-amber-400',
-  resolved: 'text-emerald-700 dark:text-emerald-400',
+  new: 'text-[#641E32]',
+  in_review: 'text-amber-700',
+  resolved: 'text-emerald-700',
 };
 
 export function ContactMessagesPage({ messages }: { messages: ContactMessage[] }) {
@@ -115,10 +115,10 @@ export function ContactMessagesPage({ messages }: { messages: ContactMessage[] }
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#18251F] dark:text-[#F5F1E7]">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#451322]">
             Contact Messages
           </h1>
-          <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8] mt-1">
+          <p className="text-sm text-[#5E4D54] mt-1">
             Review inquiries submitted through the public KUST University Contact Us page.
           </p>
         </div>
@@ -133,8 +133,8 @@ export function ContactMessagesPage({ messages }: { messages: ContactMessage[] }
               key={stat.label}
               className="royal-glass rounded-xl px-4 py-2.5"
             >
-              <p className="text-[11px] font-medium text-[#4C5E55] dark:text-[#A9B7A8]">{stat.label}</p>
-              <p className="text-base font-bold text-[#18251F] dark:text-[#F5F1E7] tabular-nums">
+              <p className="text-[11px] font-medium text-[#5E4D54]">{stat.label}</p>
+              <p className="text-base font-bold text-[#30252A] tabular-nums">
                 {stat.value}
               </p>
             </div>
@@ -145,7 +145,7 @@ export function ContactMessagesPage({ messages }: { messages: ContactMessage[] }
       {/* Filters */}
       <div className="royal-glass rounded-2xl p-4 flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#4C5E55] dark:text-[#A9B7A8] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#5E4D54] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
@@ -170,11 +170,11 @@ export function ContactMessagesPage({ messages }: { messages: ContactMessage[] }
       <div className="royal-glass rounded-2xl overflow-hidden">
         {filtered.length === 0 ? (
           <div className="p-12 text-center space-y-2">
-            <Mail className="w-8 h-8 text-[#9A792F]/50 dark:text-[#D6B66B]/50 mx-auto" />
-            <p className="text-sm font-medium text-[#18251F] dark:text-[#F5F1E7]">
+            <Mail className="w-8 h-8 text-[#8C6535]/50 mx-auto" />
+            <p className="text-sm font-medium text-[#30252A]">
               No contact messages match your filter
             </p>
-            <p className="text-xs text-[#4C5E55] dark:text-[#A9B7A8]">
+            <p className="text-xs text-[#5E4D54]">
               Public messages submitted on /contact appear here in real time.
             </p>
           </div>
@@ -182,7 +182,7 @@ export function ContactMessagesPage({ messages }: { messages: ContactMessage[] }
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#123D32]/10 dark:border-[#D6B66B]/15 bg-[#F5F1E7]/70 dark:bg-[#0D1612]/60 text-xs font-semibold text-[#4C5E55] dark:text-[#A9B7A8]">
+                <tr className="border-b border-[#641E32]/10 bg-[#F4EBDD]/70 text-xs font-semibold text-[#5E4D54]">
                   <th className="py-3 px-4">Sender</th>
                   <th className="py-3 px-4">Subject & Preview</th>
                   <th className="py-3 px-4">Status</th>
@@ -190,21 +190,21 @@ export function ContactMessagesPage({ messages }: { messages: ContactMessage[] }
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#123D32]/10 dark:divide-[#D6B66B]/10 text-sm">
+              <tbody className="divide-y divide-[#641E32]/10 text-sm">
                 {filtered.map((msg) => (
                   <tr
                     key={msg.id}
-                    className="hover:bg-[#123D32]/[0.03] dark:hover:bg-[#D6B66B]/[0.04] transition-colors"
+                    className="hover:bg-[#641E32]/[0.03] transition-colors"
                   >
                     <td className="py-3.5 px-4 align-top">
-                      <p className="font-medium text-[#18251F] dark:text-[#F5F1E7]">{msg.name}</p>
-                      <p className="text-xs text-[#4C5E55] dark:text-[#A9B7A8]">{msg.email}</p>
+                      <p className="font-medium text-[#30252A]">{msg.name}</p>
+                      <p className="text-xs text-[#5E4D54]">{msg.email}</p>
                     </td>
                     <td className="py-3.5 px-4 align-top max-w-md">
-                      <p className="font-medium text-[#18251F] dark:text-[#F5F1E7] truncate">
+                      <p className="font-medium text-[#30252A] truncate">
                         {msg.subject}
                       </p>
-                      <p className="text-xs text-[#4C5E55] dark:text-[#A9B7A8] line-clamp-2 mt-0.5">
+                      <p className="text-xs text-[#5E4D54] line-clamp-2 mt-0.5">
                         {msg.message}
                       </p>
                     </td>
@@ -213,7 +213,7 @@ export function ContactMessagesPage({ messages }: { messages: ContactMessage[] }
                         {STATUS_LABELS[msg.status]}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 align-top text-xs text-[#4C5E55] dark:text-[#A9B7A8] tabular-nums whitespace-nowrap">
+                    <td className="py-3.5 px-4 align-top text-xs text-[#5E4D54] tabular-nums whitespace-nowrap">
                       {msg.createdAt ? msg.createdAt.toLocaleString() : '—'}
                     </td>
                     <td className="py-3.5 px-4 align-top text-right whitespace-nowrap">
@@ -221,7 +221,7 @@ export function ContactMessagesPage({ messages }: { messages: ContactMessage[] }
                         <button
                           type="button"
                           onClick={() => openInspector(msg)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#123D32]/20 dark:border-[#D6B66B]/25 text-xs font-medium text-[#123D32] dark:text-[#F5F1E7] hover:bg-[#123D32]/10 dark:hover:bg-[#D6B66B]/10 transition-colors"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#641E32]/20 text-xs font-medium text-[#641E32] hover:bg-[#641E32]/10 transition-colors"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           Inspect
@@ -229,7 +229,7 @@ export function ContactMessagesPage({ messages }: { messages: ContactMessage[] }
                         <button
                           type="button"
                           onClick={() => setConfirmDelete(msg)}
-                          className="p-1.5 rounded-lg border border-red-300/70 dark:border-red-900/60 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
+                          className="p-1.5 rounded-lg border border-red-300/70 text-red-600 hover:bg-red-50 transition-colors"
                           aria-label={`Delete message from ${msg.name}`}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -255,20 +255,20 @@ export function ContactMessagesPage({ messages }: { messages: ContactMessage[] }
           <form onSubmit={handleSave} className="space-y-4">
             <div className="royal-glass-subtle rounded-xl p-4 space-y-2 text-xs">
               <div className="flex flex-wrap justify-between gap-2">
-                <span className="font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+                <span className="font-semibold text-[#30252A]">
                   {selected.name} ({selected.email})
                 </span>
-                <span className="text-[#4C5E55] dark:text-[#A9B7A8] tabular-nums">
+                <span className="text-[#5E4D54] tabular-nums">
                   {selected.createdAt ? selected.createdAt.toLocaleString() : '—'}
                 </span>
               </div>
-              <p className="text-sm text-[#18251F]/90 dark:text-[#F5F1E7]/90 whitespace-pre-wrap leading-relaxed pt-1">
+              <p className="text-sm text-[#30252A]/90 whitespace-pre-wrap leading-relaxed pt-1">
                 {selected.message}
               </p>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-[#18251F] dark:text-[#F5F1E7]">
+              <label className="block text-xs font-medium text-[#30252A]">
                 Inquiry Status
               </label>
               <select
@@ -283,7 +283,7 @@ export function ContactMessagesPage({ messages }: { messages: ContactMessage[] }
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-[#18251F] dark:text-[#F5F1E7]">
+              <label className="block text-xs font-medium text-[#30252A]">
                 Administrative Handling / Response Notes
               </label>
               <textarea
@@ -296,8 +296,8 @@ export function ContactMessagesPage({ messages }: { messages: ContactMessage[] }
             </div>
 
             {selected.handledByName && (
-              <p className="text-xs text-[#4C5E55] dark:text-[#A9B7A8]">
-                Last handled by <span className="font-medium text-[#18251F] dark:text-[#F5F1E7]">{selected.handledByName}</span>
+              <p className="text-xs text-[#5E4D54]">
+                Last handled by <span className="font-medium text-[#30252A]">{selected.handledByName}</span>
                 {selected.updatedAt ? ` on ${selected.updatedAt.toLocaleString()}` : ''}.
               </p>
             )}
@@ -306,16 +306,16 @@ export function ContactMessagesPage({ messages }: { messages: ContactMessage[] }
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="px-4 py-2 rounded-xl border border-[#123D32]/20 dark:border-[#D6B66B]/25 text-xs font-medium text-[#18251F] dark:text-[#F5F1E7] hover:bg-[#123D32]/5 dark:hover:bg-[#D6B66B]/10 transition-colors"
+                className="px-4 py-2 rounded-xl border border-[#641E32]/20 text-xs font-medium text-[#30252A] hover:bg-[#641E32]/5 transition-colors"
               >
                 Close
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#123D32] hover:bg-[#0D2E26] text-[#F5F1E7] text-xs font-semibold disabled:opacity-50 border border-[#D6B66B]/30 transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#641E32] text-[#FFFFFF] text-xs font-semibold disabled:opacity-50 border border-[#D4AF7F]/30 transition-colors"
               >
-                <Save className="w-3.5 h-3.5 text-[#D6B66B]" />
+                <Save className="w-3.5 h-3.5 text-[#D4AF7F]" />
                 {saving ? 'Saving…' : 'Save Changes'}
               </button>
             </div>
@@ -332,14 +332,14 @@ export function ContactMessagesPage({ messages }: { messages: ContactMessage[] }
       >
         {confirmDelete && (
           <div className="space-y-4">
-            <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8]">
-              Permanently remove the inquiry <span className="font-semibold text-[#18251F] dark:text-[#F5F1E7]">"{confirmDelete.subject}"</span> from {confirmDelete.name}? This action is logged in Activity Logs.
+            <p className="text-sm text-[#5E4D54]">
+              Permanently remove the inquiry <span className="font-semibold text-[#30252A]">"{confirmDelete.subject}"</span> from {confirmDelete.name}? This action is logged in Activity Logs.
             </p>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setConfirmDelete(null)}
-                className="px-4 py-2 rounded-xl border border-[#123D32]/20 dark:border-[#D6B66B]/25 text-xs font-medium text-[#18251F] dark:text-[#F5F1E7]"
+                className="px-4 py-2 rounded-xl border border-[#641E32]/20 text-xs font-medium text-[#30252A]"
               >
                 Cancel
               </button>

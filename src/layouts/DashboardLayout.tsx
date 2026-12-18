@@ -2,8 +2,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   Menu,
   X,
-  Sun,
-  Moon,
   LogOut,
   ChevronRight,
   ChevronDown,
@@ -14,7 +12,6 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { AvatarInitials, RoleText } from '../components/common/StatusBadge';
 import { NotificationBell } from '../components/common/NotificationBell';
@@ -48,7 +45,6 @@ export function DashboardLayout({
   children: React.ReactNode;
 }) {
   const { profile, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
@@ -79,10 +75,10 @@ export function DashboardLayout({
   const isAdmin = profile.role === 'admin' || profile.role === 'super_admin';
 
   const renderSidebarContent = (collapsed: boolean, isMobileDrawer: boolean) => (
-    <div className="flex flex-col h-full bg-white/85 dark:bg-[#121D18]/92 backdrop-blur-xl border-r border-[#123D32]/12 dark:border-[#D6B66B]/16">
+    <div className="flex flex-col h-full bg-white/85 backdrop-blur-xl border-r border-[#641E32]/12">
       {/* Brand Lockup */}
       <div
-        className={`h-16 flex items-center border-b border-[#123D32]/10 dark:border-[#D6B66B]/15 shrink-0 ${
+        className={`h-16 flex items-center border-b border-[#641E32]/10 shrink-0 ${
           collapsed ? 'justify-center px-2' : 'justify-between px-4'
         }`}
       >
@@ -90,10 +86,10 @@ export function DashboardLayout({
           <KustBrandMark className="w-8 h-8 shrink-0" />
           {!collapsed && (
             <div className="min-w-0">
-              <p className="text-sm font-bold text-[#123D32] dark:text-[#F5F1E7] tracking-tight truncate font-display">
+              <p className="text-sm font-bold text-[#451322] tracking-tight truncate font-display">
                 KUST University
               </p>
-              <p className="text-[11px] font-medium text-[#9A792F] dark:text-[#D6B66B] truncate">
+              <p className="text-[11px] font-medium text-[#8C6535] truncate">
                 {isAdmin ? 'Admin Governance' : 'Student Portal'}
               </p>
             </div>
@@ -104,7 +100,7 @@ export function DashboardLayout({
           <button
             type="button"
             onClick={() => setMobileMenuOpen(false)}
-            className="lg:hidden p-1.5 rounded-lg text-[#55665D] dark:text-[#A9B7A8] hover:bg-[#123D32]/10 dark:hover:bg-[#1E2E27]"
+            className="lg:hidden p-1.5 rounded-lg text-[#6E5B63] hover:bg-[#641E32]/10"
             aria-label="Close navigation menu"
           >
             <X className="w-5 h-5" />
@@ -114,7 +110,7 @@ export function DashboardLayout({
             <button
               type="button"
               onClick={() => setSidebarCollapsed(true)}
-              className="hidden lg:inline-flex p-1.5 rounded-lg text-[#55665D] dark:text-[#A9B7A8] hover:text-[#123D32] dark:hover:text-[#D6B66B] hover:bg-[#123D32]/8 dark:hover:bg-[#1E2E27] transition-colors"
+              className="hidden lg:inline-flex p-1.5 rounded-lg text-[#6E5B63] hover:text-[#641E32] hover:bg-[#641E32]/8 transition-colors"
               aria-label="Collapse sidebar"
               title="Collapse sidebar"
             >
@@ -130,7 +126,7 @@ export function DashboardLayout({
           <button
             type="button"
             onClick={() => setSidebarCollapsed(false)}
-            className="p-2 rounded-xl border border-[#123D32]/12 dark:border-[#D6B66B]/18 text-[#55665D] dark:text-[#D6B66B] hover:bg-[#123D32]/8 dark:hover:bg-[#1E2E27] transition-colors"
+            className="p-2 rounded-xl border border-[#641E32]/12 text-[#6E5B63] hover:bg-[#641E32]/8 transition-colors"
             aria-label="Expand sidebar"
             title="Expand sidebar"
           >
@@ -157,8 +153,8 @@ export function DashboardLayout({
                 collapsed ? 'justify-center px-2 py-2.5' : 'justify-between gap-3 px-3 py-2.5'
               } rounded-xl text-sm font-medium transition-all text-left relative ${
                 active
-                  ? 'bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] font-semibold shadow-xs'
-                  : 'text-[#3B4C44] dark:text-[#C5D1C5] hover:bg-[#123D32]/7 dark:hover:bg-[#1E2E27]/80 hover:text-[#123D32] dark:hover:text-[#F5F1E7]'
+                  ? 'bg-[#641E32] text-[#FFFFFF] font-semibold shadow-xs'
+                  : 'text-[#4A3A40] hover:bg-[#641E32]/7 hover:text-[#641E32]'
               }`}
             >
               <span className={`flex items-center ${collapsed ? '' : 'gap-3 min-w-0'}`}>
@@ -169,8 +165,8 @@ export function DashboardLayout({
                 <span
                   className={`font-mono text-[11px] tabular-nums px-1.5 py-0.5 rounded-md ${
                     active
-                      ? 'bg-[#D6B66B]/25 dark:bg-[#18251F]/15 text-[#F5F1E7] dark:text-[#18251F]'
-                      : 'bg-[#123D32]/10 dark:bg-[#D6B66B]/15 text-[#123D32] dark:text-[#D6B66B]'
+                      ? 'bg-[#D4AF7F]/25 text-[#F4EBDD]'
+                      : 'bg-[#641E32]/10 text-[#641E32]'
                   }`}
                 >
                   {item.badgeCount}
@@ -178,7 +174,7 @@ export function DashboardLayout({
               )}
               {collapsed && typeof item.badgeCount === 'number' && item.badgeCount > 0 && (
                 <span
-                  className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#D6B66B]"
+                  className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#D4AF7F]"
                   aria-hidden="true"
                 />
               )}
@@ -188,7 +184,7 @@ export function DashboardLayout({
       </nav>
 
       {/* Bottom Profile & Utility Controls */}
-      <div className="p-2.5 border-t border-[#123D32]/10 dark:border-[#D6B66B]/15 space-y-1.5 shrink-0">
+      <div className="p-2.5 border-t border-[#641E32]/10 space-y-1.5 shrink-0">
         <button
           type="button"
           title={collapsed ? `${profile.fullName} — My Profile` : undefined}
@@ -198,12 +194,12 @@ export function DashboardLayout({
           }}
           className={`w-full flex items-center ${
             collapsed ? 'justify-center p-1.5' : 'gap-3 p-2'
-          } rounded-xl hover:bg-[#123D32]/7 dark:hover:bg-[#1E2E27]/80 transition-colors text-left`}
+          } rounded-xl hover:bg-[#641E32]/7 transition-colors text-left`}
         >
           <AvatarInitials name={profile.fullName} size="sm" />
           {!collapsed && (
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7] truncate">
+              <p className="text-xs font-semibold text-[#30252A] truncate">
                 {profile.fullName}
               </p>
               <RoleText role={profile.role} />
@@ -221,7 +217,7 @@ export function DashboardLayout({
             }}
             className={`w-full flex items-center ${
               collapsed ? 'justify-center p-2' : 'gap-3 px-3 py-2'
-            } rounded-xl text-xs font-medium text-[#4C5E55] dark:text-[#A9B7A8] hover:bg-[#123D32]/7 dark:hover:bg-[#1E2E27]/80 transition-colors`}
+            } rounded-xl text-xs font-medium text-[#5E4D54] hover:bg-[#641E32]/7 transition-colors`}
           >
             <Globe className="w-4 h-4 shrink-0" />
             {!collapsed && <span>University Website</span>}
@@ -234,7 +230,7 @@ export function DashboardLayout({
           onClick={() => void logout()}
           className={`w-full flex items-center ${
             collapsed ? 'justify-center p-2' : 'gap-3 px-3 py-2'
-          } rounded-xl text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors`}
+          } rounded-xl text-xs font-medium text-red-600 hover:bg-red-50 transition-colors`}
         >
           <LogOut className="w-4 h-4 shrink-0" />
           {!collapsed && <span>Sign Out</span>}
@@ -244,7 +240,7 @@ export function DashboardLayout({
   );
 
   return (
-    <div className="min-h-screen bg-[#F5F1E7] dark:bg-[#0D1612] text-[#18251F] dark:text-[#F5F1E7] flex">
+    <div className="min-h-screen bg-[#F4EBDD] text-[#30252A] flex">
       {/* Collapsible Desktop Sidebar */}
       <aside
         className={`hidden lg:block shrink-0 sticky top-0 h-screen transition-[width] duration-200 ${
@@ -263,7 +259,7 @@ export function DashboardLayout({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMobileMenuOpen(false)}
-              className="fixed inset-0 bg-[#0D1612]/60 backdrop-blur-xs"
+              className="fixed inset-0 bg-[#19090E]/60 backdrop-blur-xs"
             />
             <motion.aside
               initial={{ x: -280 }}
@@ -280,37 +276,28 @@ export function DashboardLayout({
 
       {/* Main Content Shell */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 h-16 border-b border-[#123D32]/12 dark:border-[#D6B66B]/16 bg-[#F5F1E7]/88 dark:bg-[#121D18]/88 backdrop-blur-xl px-4 sm:px-6 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-16 border-b border-[#641E32]/12 bg-[#F4EBDD]/88 backdrop-blur-xl px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-[#123D32]/15 dark:border-[#D6B66B]/20 bg-white/80 dark:bg-[#18251F] text-[#18251F] dark:text-[#F5F1E7]"
+              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-[#641E32]/15 bg-white/80 text-[#30252A]"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-1.5 text-sm min-w-0">
-              <span className="hidden sm:inline text-[#55665D] dark:text-[#A9B7A8] whitespace-nowrap">
+              <span className="hidden sm:inline text-[#6E5B63] whitespace-nowrap">
                 {isAdmin ? 'Admin Console' : 'Student Portal'}
               </span>
-              <ChevronRight className="hidden sm:inline w-4 h-4 text-[#9A792F] dark:text-[#D6B66B] shrink-0" />
-              <span className="font-bold font-display text-[#123D32] dark:text-[#F5F1E7] truncate">
+              <ChevronRight className="hidden sm:inline w-4 h-4 text-[#8C6535] shrink-0" />
+              <span className="font-bold font-display text-[#641E32] truncate">
                 {breadcrumb}
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-[#123D32]/15 dark:border-[#D6B66B]/20 bg-white/80 dark:bg-[#18251F] text-[#123D32] dark:text-[#D6B66B] hover:bg-white dark:hover:bg-[#1E2E27] transition-colors"
-              aria-label="Toggle color theme"
-            >
-              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
-
             <NotificationBell
               notifications={notifications}
               onNavigate={onOpenComplaintFromNotification}
@@ -322,17 +309,17 @@ export function DashboardLayout({
               <button
                 type="button"
                 onClick={() => setAccountMenuOpen((prev) => !prev)}
-                className="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-xl border border-[#123D32]/15 dark:border-[#D6B66B]/20 bg-white/80 dark:bg-[#18251F] hover:bg-white dark:hover:bg-[#1E2E27] transition-colors"
+                className="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-xl border border-[#641E32]/15 bg-white/80 hover:bg-white transition-colors"
                 aria-haspopup="menu"
                 aria-expanded={accountMenuOpen}
                 aria-label="Open account menu"
               >
                 <AvatarInitials name={profile.fullName} size="sm" />
                 <div className="hidden md:block text-left max-w-[140px]">
-                  <p className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7] truncate leading-tight">
+                  <p className="text-xs font-semibold text-[#30252A] truncate leading-tight">
                     {profile.fullName}
                   </p>
-                  <p className="text-[10px] text-[#55665D] dark:text-[#A9B7A8] truncate leading-tight">
+                  <p className="text-[10px] text-[#6E5B63] truncate leading-tight">
                     {profile.role === 'super_admin'
                       ? 'Super Admin'
                       : profile.role === 'admin'
@@ -340,21 +327,21 @@ export function DashboardLayout({
                       : 'Student'}
                   </p>
                 </div>
-                <ChevronDown className="w-3.5 h-3.5 text-[#55665D] dark:text-[#A9B7A8] shrink-0" />
+                <ChevronDown className="w-3.5 h-3.5 text-[#6E5B63] shrink-0" />
               </button>
 
               {accountMenuOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-64 rounded-2xl border border-[#123D32]/15 dark:border-[#D6B66B]/22 bg-white/95 dark:bg-[#15201B]/95 backdrop-blur-xl shadow-xl py-2 z-50"
+                  className="absolute right-0 mt-2 w-64 rounded-2xl border border-[#641E32]/15 bg-white/95 backdrop-blur-xl shadow-xl py-2 z-50"
                 >
-                  <div className="px-3.5 py-2.5 border-b border-[#123D32]/10 dark:border-[#D6B66B]/15 flex items-center gap-3">
+                  <div className="px-3.5 py-2.5 border-b border-[#641E32]/10 flex items-center gap-3">
                     <AvatarInitials name={profile.fullName} size="md" />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7] truncate">
+                      <p className="text-xs font-semibold text-[#30252A] truncate">
                         {profile.fullName}
                       </p>
-                      <p className="text-[11px] text-[#55665D] dark:text-[#A9B7A8] truncate">
+                      <p className="text-[11px] text-[#6E5B63] truncate">
                         {profile.email}
                       </p>
                       <div className="mt-0.5">
@@ -371,9 +358,9 @@ export function DashboardLayout({
                         setAccountMenuOpen(false);
                         onNavigate('profile');
                       }}
-                      className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-[#18251F] dark:text-[#F5F1E7] hover:bg-[#123D32]/8 dark:hover:bg-[#1E2E27] transition-colors text-left"
+                      className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-[#30252A] hover:bg-[#641E32]/8 transition-colors text-left"
                     >
-                      <UserIcon className="w-3.5 h-3.5 text-[#9A792F] dark:text-[#D6B66B]" />
+                      <UserIcon className="w-3.5 h-3.5 text-[#8C6535]" />
                       <span>My Profile</span>
                     </button>
 
@@ -385,14 +372,14 @@ export function DashboardLayout({
                           setAccountMenuOpen(false);
                           onOpenPublicSite();
                         }}
-                        className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-[#18251F] dark:text-[#F5F1E7] hover:bg-[#123D32]/8 dark:hover:bg-[#1E2E27] transition-colors text-left"
+                        className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-[#30252A] hover:bg-[#641E32]/8 transition-colors text-left"
                       >
-                        <Globe className="w-3.5 h-3.5 text-[#9A792F] dark:text-[#D6B66B]" />
+                        <Globe className="w-3.5 h-3.5 text-[#8C6535]" />
                         <span>University Website</span>
                       </button>
                     )}
 
-                    <div className="my-1 border-t border-[#123D32]/10 dark:border-[#D6B66B]/15" />
+                    <div className="my-1 border-t border-[#641E32]/10" />
 
                     <button
                       type="button"
@@ -401,7 +388,7 @@ export function DashboardLayout({
                         setAccountMenuOpen(false);
                         void logout();
                       }}
-                      className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors text-left"
+                      className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-red-600 hover:bg-red-50 transition-colors text-left"
                     >
                       <LogOut className="w-3.5 h-3.5" />
                       <span>Sign Out</span>

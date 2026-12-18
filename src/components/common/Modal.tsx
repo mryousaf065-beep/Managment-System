@@ -40,28 +40,28 @@ export function Modal({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#0D1612]/65 backdrop-blur-[3px]"
+            className="fixed inset-0 bg-[#19090E]/65 backdrop-blur-[3px]"
           />
           <motion.div
             initial={{ opacity: 0, scale: 0.98, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.98, y: 10 }}
             transition={{ duration: 0.18 }}
-            className={`relative z-10 w-full ${maxWidth} rounded-2xl border border-[#123D32]/15 dark:border-[#D6B66B]/20 bg-white dark:bg-[#15201B] text-[#18251F] dark:text-[#F5F1E7] shadow-2xl overflow-hidden my-auto`}
+            className={`relative z-10 w-full ${maxWidth} rounded-2xl border border-[#641E32]/15 bg-white text-[#30252A] shadow-2xl overflow-hidden my-auto`}
           >
-            <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-[#123D32]/10 dark:border-[#D6B66B]/15 bg-[#F5F1E7]/50 dark:bg-[#18251F]/80">
+            <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-[#641E32]/10 bg-[#F4EBDD]/50">
               <div className="min-w-0">
-                <h3 className="text-base font-bold font-display text-[#18251F] dark:text-[#F5F1E7] leading-snug">
+                <h3 className="text-base font-bold font-display text-[#451322] leading-snug">
                   {title}
                 </h3>
                 {subtitle && (
-                  <p className="text-xs text-[#4C5E55] dark:text-[#A9B7A8] mt-0.5">{subtitle}</p>
+                  <p className="text-xs text-[#5E4D54] mt-0.5">{subtitle}</p>
                 )}
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-lg text-[#4C5E55] dark:text-[#A9B7A8] hover:text-[#18251F] dark:hover:text-[#F5F1E7] hover:bg-[#123D32]/8 dark:hover:bg-[#D6B66B]/10 transition-colors shrink-0"
+                className="p-1.5 rounded-lg text-[#5E4D54] hover:text-[#30252A] hover:bg-[#641E32]/8 transition-colors shrink-0"
                 aria-label="Close modal"
               >
                 <X className="w-4 h-4" />
@@ -115,18 +115,18 @@ export function ConfirmDialog({
           <div
             className={`p-2 rounded-lg shrink-0 ${
               tone === 'danger'
-                ? 'bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400'
-                : 'bg-[#123D32]/10 dark:bg-[#D6B66B]/15 text-[#123D32] dark:text-[#D6B66B]'
+                ? 'bg-red-50 text-red-600'
+                : 'bg-[#641E32]/10 text-[#641E32]'
             }`}
           >
             <AlertTriangle className="w-5 h-5" />
           </div>
-          <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8] leading-relaxed">{description}</p>
+          <p className="text-sm text-[#5E4D54] leading-relaxed">{description}</p>
         </div>
 
         {requireConfirmationText && (
           <div className="space-y-1.5">
-            <label className="block text-xs font-medium text-[#18251F] dark:text-[#F5F1E7]">
+            <label className="block text-xs font-medium text-[#30252A]">
               Type <span className="font-mono font-semibold">{requireConfirmationText}</span> to confirm:
             </label>
             <input
@@ -144,7 +144,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="px-4 py-2 rounded-lg border border-[#123D32]/20 dark:border-[#A9B7A8]/20 text-sm font-medium text-[#18251F] dark:text-[#F5F1E7] hover:bg-[#F5F1E7] dark:hover:bg-[#1E2E27] transition-colors"
+            className="px-4 py-2 rounded-lg border border-[#641E32]/20 text-sm font-medium text-[#30252A] hover:bg-[#F4EBDD] transition-colors"
           >
             {cancelLabel}
           </button>
@@ -155,7 +155,7 @@ export function ConfirmDialog({
             className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors disabled:opacity-50 ${
               tone === 'danger'
                 ? 'bg-red-600 hover:bg-red-700 text-white'
-                : 'bg-[#123D32] hover:bg-[#0D2E26] text-white dark:bg-[#D6B66B] dark:text-[#18251F] dark:hover:bg-[#E2C682]'
+                : 'bg-[#641E32] hover:bg-[#4E1626] text-white'
             }`}
           >
             {loading ? 'Processing…' : confirmLabel}

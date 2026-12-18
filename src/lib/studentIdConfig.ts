@@ -367,13 +367,13 @@ export function getStudentVerificationLabel(status?: StudentVerificationStatus):
 } {
   switch (status) {
     case 'verified':
-      return { label: 'Verified', cls: 'text-emerald-700 dark:text-emerald-400' };
+      return { label: 'Verified', cls: 'text-emerald-700' };
     case 'pending_review':
-      return { label: 'Pending Review', cls: 'text-[#8F6510] dark:text-[#E5C170]' };
+      return { label: 'Pending Review', cls: 'text-[#8C6535]' };
     case 'rejected':
-      return { label: 'Rejected', cls: 'text-red-700 dark:text-red-400' };
+      return { label: 'Rejected', cls: 'text-red-700' };
     case 'unverified':
     default:
-      return { label: 'Unverified', cls: 'text-[#55665D] dark:text-[#A9B7A8]' };
+      return { label: 'Unverified', cls: 'text-[#6E5B63]' };
   }
 }

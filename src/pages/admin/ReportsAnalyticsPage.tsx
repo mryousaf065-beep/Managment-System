@@ -30,17 +30,17 @@ import { Tilt3DCard } from '../../components/common/AcademicMotion';
 import type { Complaint } from '../../types';
 
 const PRIORITY_COLORS: Record<string, string> = {
-  low: '#64748B',
-  medium: '#1F6A56',
-  high: '#D6B66B',
+  low: '#6E5B63',
+  medium: '#8C2D47',
+  high: '#D4AF7F',
   urgent: '#DC2626',
 };
 
 const CHART_TOOLTIP_STYLE = {
-  backgroundColor: '#121D18',
-  borderColor: 'rgba(214, 182, 107, 0.28)',
+  backgroundColor: '#FFFFFF',
+  borderColor: '#D4AF7F',
   borderRadius: '0.75rem',
-  color: '#F5F1E7',
+  color: '#451322',
   fontSize: '12px',
 };
 
@@ -166,10 +166,10 @@ export function ReportsAnalyticsPage({ complaints }: { complaints: Complaint[] }
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#18251F] dark:text-[#F5F1E7]">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#451322]">
             Reports & Analytics
           </h1>
-          <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8] mt-1">
+          <p className="text-sm text-[#5E4D54] mt-1">
             Live resolution performance, departmental workload, and exportable institutional reports.
           </p>
         </div>
@@ -178,25 +178,25 @@ export function ReportsAnalyticsPage({ complaints }: { complaints: Complaint[] }
           <button
             type="button"
             onClick={() => handleExport('pdf')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#123D32] hover:bg-[#0D2E26] text-[#F5F1E7] text-xs font-semibold shadow-sm transition-colors border border-[#D6B66B]/30"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#641E32] text-[#FFFFFF] text-xs font-semibold shadow-sm transition-colors border border-[#D4AF7F]/30"
           >
-            <FileText className="w-3.5 h-3.5 text-[#D6B66B]" />
+            <FileText className="w-3.5 h-3.5 text-[#D4AF7F]" />
             Export PDF
           </button>
           <button
             type="button"
             onClick={() => handleExport('excel')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#123D32]/20 dark:border-[#D6B66B]/25 bg-white/80 dark:bg-[#121D18]/80 text-[#18251F] dark:text-[#F5F1E7] text-xs font-medium hover:bg-[#F5F1E7] dark:hover:bg-[#18251F] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#641E32]/20 bg-white/80 text-[#30252A] text-xs font-medium hover:bg-[#F4EBDD] transition-colors"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-[#123D32] dark:text-[#D6B66B]" />
+            <FileSpreadsheet className="w-3.5 h-3.5 text-[#641E32]" />
             Export Excel
           </button>
           <button
             type="button"
             onClick={() => handleExport('csv')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#123D32]/20 dark:border-[#D6B66B]/25 bg-white/80 dark:bg-[#121D18]/80 text-[#18251F] dark:text-[#F5F1E7] text-xs font-medium hover:bg-[#F5F1E7] dark:hover:bg-[#18251F] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#641E32]/20 bg-white/80 text-[#30252A] text-xs font-medium hover:bg-[#F4EBDD] transition-colors"
           >
-            <Download className="w-3.5 h-3.5 text-[#9A792F] dark:text-[#D6B66B]" />
+            <Download className="w-3.5 h-3.5 text-[#8C6535]" />
             Export CSV
           </button>
         </div>
@@ -204,7 +204,7 @@ export function ReportsAnalyticsPage({ complaints }: { complaints: Complaint[] }
 
       {/* Date Filter Bar */}
       <div className="royal-glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#F5F1E7] dark:bg-[#0D1612]/90 border border-[#123D32]/10 dark:border-[#D6B66B]/15">
+        <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#F4EBDD] border border-[#641E32]/10">
           {(
             [
               { id: 'all', label: 'All Time' },
@@ -220,8 +220,8 @@ export function ReportsAnalyticsPage({ complaints }: { complaints: Complaint[] }
               onClick={() => setPreset(p.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 preset === p.id
-                  ? 'bg-[#123D32] text-[#F5F1E7] shadow-xs dark:bg-[#D6B66B] dark:text-[#0D1612]'
-                  : 'text-[#4C5E55] dark:text-[#A9B7A8] hover:text-[#18251F] dark:hover:text-[#F5F1E7]'
+                  ? 'bg-[#641E32] text-[#FFFFFF] shadow-xs'
+                  : 'text-[#5E4D54] hover:text-[#30252A]'
               }`}
             >
               {p.label}
@@ -230,8 +230,8 @@ export function ReportsAnalyticsPage({ complaints }: { complaints: Complaint[] }
         </div>
 
         {preset === 'custom' && (
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#4C5E55] dark:text-[#A9B7A8]">
-            <Calendar className="w-4 h-4 text-[#9A792F] dark:text-[#D6B66B]" />
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#5E4D54]">
+            <Calendar className="w-4 h-4 text-[#8C6535]" />
             <input
               type="date"
               value={dateFrom}
@@ -265,13 +265,13 @@ export function ReportsAnalyticsPage({ complaints }: { complaints: Complaint[] }
               key={m.label}
               className="royal-glass rounded-2xl p-4 space-y-2"
             >
-              <div className="flex items-center justify-between text-[#4C5E55] dark:text-[#A9B7A8]">
+              <div className="flex items-center justify-between text-[#5E4D54]">
                 <span className="text-[11px] font-medium truncate">{m.label}</span>
-                <span className="w-7 h-7 rounded-lg bg-[#123D32]/10 dark:bg-[#D6B66B]/15 text-[#123D32] dark:text-[#D6B66B] flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded-lg bg-[#641E32]/10 text-[#641E32] flex items-center justify-center shrink-0">
                   <Icon className="w-3.5 h-3.5" />
                 </span>
               </div>
-              <p className="text-lg font-bold text-[#18251F] dark:text-[#F5F1E7] tabular-nums">
+              <p className="text-lg font-bold text-[#30252A] tabular-nums">
                 {m.val}
               </p>
             </Tilt3DCard>
@@ -283,38 +283,38 @@ export function ReportsAnalyticsPage({ complaints }: { complaints: Complaint[] }
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 royal-glass rounded-2xl p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-lg font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+            <h2 className="font-display text-lg font-semibold text-[#451322]">
               Department-wise Complaints vs Resolved
             </h2>
-            <div className="flex items-center gap-4 text-xs text-[#4C5E55] dark:text-[#A9B7A8]">
+            <div className="flex items-center gap-4 text-xs text-[#5E4D54]">
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-[#123D32]" /> Total
+                <span className="w-2.5 h-2.5 rounded-sm bg-[#641E32]" /> Total
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-[#D6B66B]" /> Resolved
+                <span className="w-2.5 h-2.5 rounded-sm bg-[#D4AF7F]" /> Resolved
               </span>
             </div>
           </div>
           <div className="h-72 w-full">
             {departmentChartData.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-xs text-[#4C5E55] dark:text-[#A9B7A8]">
+              <div className="h-full flex items-center justify-center text-xs text-[#5E4D54]">
                 No records in selected range.
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={departmentChartData} margin={{ top: 8, right: 12, left: -16, bottom: 20 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" strokeOpacity={0.18} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#B8A39B" strokeOpacity={0.18} />
                   <XAxis
                     dataKey="name"
-                    tick={{ fontSize: 10, fill: '#64748b' }}
+                    tick={{ fontSize: 10, fill: '#6E5B63' }}
                     interval={0}
                     angle={-20}
                     textAnchor="end"
                   />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748b' }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#6E5B63' }} />
                   <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
-                  <Bar dataKey="total" name="Total" fill="#123D32" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="resolved" name="Resolved" fill="#D6B66B" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="total" name="Total" fill="#641E32" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="resolved" name="Resolved" fill="#D4AF7F" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -322,12 +322,12 @@ export function ReportsAnalyticsPage({ complaints }: { complaints: Complaint[] }
         </div>
 
         <div className="lg:col-span-5 royal-glass rounded-2xl p-5 sm:p-6 space-y-4">
-          <h2 className="font-display text-lg font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+          <h2 className="font-display text-lg font-semibold text-[#451322]">
             Priority Breakdown
           </h2>
           <div className="h-72 w-full">
             {priorityChartData.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-xs text-[#4C5E55] dark:text-[#A9B7A8]">
+              <div className="h-full flex items-center justify-center text-xs text-[#5E4D54]">
                 No priority data in selected range.
               </div>
             ) : (
@@ -344,7 +344,7 @@ export function ReportsAnalyticsPage({ complaints }: { complaints: Complaint[] }
                     paddingAngle={3}
                   >
                     {priorityChartData.map((entry) => (
-                      <Cell key={entry.key} fill={PRIORITY_COLORS[entry.key] || '#123D32'} />
+                      <Cell key={entry.key} fill={PRIORITY_COLORS[entry.key] || '#641E32'} />
                     ))}
                   </Pie>
                   <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
@@ -359,7 +359,7 @@ export function ReportsAnalyticsPage({ complaints }: { complaints: Complaint[] }
                   className="w-2.5 h-2.5 rounded-sm inline-block"
                   style={{ backgroundColor: PRIORITY_COLORS[d.key] }}
                 />
-                <span className="font-medium text-[#18251F] dark:text-[#F5F1E7]">
+                <span className="font-medium text-[#30252A]">
                   {d.name}: <span className="tabular-nums">{d.value}</span>
                 </span>
               </div>

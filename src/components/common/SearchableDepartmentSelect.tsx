@@ -115,26 +115,26 @@ export function SearchableDepartmentSelect({
         }`}
       >
         <span className="flex items-center gap-2 min-w-0">
-          <Building2 className="w-4 h-4 shrink-0 text-[#9A792F] dark:text-[#D6B66B]" />
+          <Building2 className="w-4 h-4 shrink-0 text-[#8C6535]" />
           {selectedDept ? (
             <span className="flex items-center gap-2 min-w-0">
-              <span className="truncate font-medium text-[#18251F] dark:text-[#F5F1E7]">
+              <span className="truncate font-medium text-[#30252A]">
                 {selectedDept.name}
               </span>
-              <span className="text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[#123D32]/10 dark:bg-[#D6B66B]/15 text-[#123D32] dark:text-[#D6B66B] shrink-0">
+              <span className="text-[11px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[#641E32]/10 text-[#641E32] shrink-0">
                 {selectedDept.code}
               </span>
             </span>
           ) : value ? (
-            <span className="truncate font-medium text-[#18251F] dark:text-[#F5F1E7]">
+            <span className="truncate font-medium text-[#30252A]">
               {value}
             </span>
           ) : (
-            <span className="truncate text-[#55665D] dark:text-[#8E9E91]">{placeholder}</span>
+            <span className="truncate text-[#6E5B63]">{placeholder}</span>
           )}
         </span>
         <ChevronDown
-          className={`w-4 h-4 shrink-0 text-[#55665D] dark:text-[#A9B7A8] transition-transform ${
+          className={`w-4 h-4 shrink-0 text-[#6E5B63] transition-transform ${
             open ? 'rotate-180' : ''
           }`}
         />
@@ -143,11 +143,11 @@ export function SearchableDepartmentSelect({
       {open && (
         <div
           role="listbox"
-          className="absolute z-40 mt-1.5 w-full rounded-xl border border-[#123D32]/20 dark:border-[#D6B66B]/25 bg-[#FBF9F4] dark:bg-[#121D18] shadow-xl overflow-hidden"
+          className="absolute z-40 mt-1.5 w-full rounded-xl border border-[#641E32]/20 bg-[#FFFFFF] shadow-xl overflow-hidden"
         >
-          <div className="p-2 border-b border-[#123D32]/10 dark:border-[#D6B66B]/15">
+          <div className="p-2 border-b border-[#641E32]/10">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-[#55665D] dark:text-[#A9B7A8] absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-[#6E5B63] absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
                 ref={searchInputRef}
                 type="text"
@@ -164,7 +164,7 @@ export function SearchableDepartmentSelect({
 
           <div className="max-h-56 overflow-y-auto py-1">
             {filtered.length === 0 ? (
-              <div className="px-3.5 py-3 text-xs text-[#55665D] dark:text-[#A9B7A8] text-center">
+              <div className="px-3.5 py-3 text-xs text-[#6E5B63] text-center">
                 No matching department found.
               </div>
             ) : (
@@ -183,10 +183,10 @@ export function SearchableDepartmentSelect({
                     onClick={() => handleSelect(dept.name)}
                     className={`w-full px-3.5 py-2 text-left text-xs flex items-center justify-between gap-2 transition-colors ${
                       isSelected
-                        ? 'bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] font-semibold'
+                        ? 'bg-[#641E32] text-[#FFFFFF] font-semibold'
                         : isHighlighted
-                        ? 'bg-[#123D32]/10 dark:bg-[#D6B66B]/15 text-[#18251F] dark:text-[#F5F1E7]'
-                        : 'text-[#18251F] dark:text-[#E7ECE4] hover:bg-[#123D32]/8 dark:hover:bg-[#D6B66B]/10'
+                        ? 'bg-[#641E32] text-[#FFFFFF]'
+                        : 'text-[#30252A] hover:bg-[#641E32]/8'
                     }`}
                   >
                     <span className="truncate">{dept.name}</span>
@@ -195,7 +195,7 @@ export function SearchableDepartmentSelect({
                         className={`font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded ${
                           isSelected
                             ? 'bg-white/15 text-current'
-                            : 'bg-[#123D32]/10 dark:bg-[#D6B66B]/15 text-[#123D32] dark:text-[#D6B66B]'
+                            : 'bg-[#641E32]/10 text-[#641E32]'
                         }`}
                       >
                         {dept.code}

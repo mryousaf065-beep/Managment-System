@@ -153,16 +153,16 @@ export function KustCampusImage({
   if (stage === 'fallback') {
     return (
       <div
-        className={`w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[#123D32] via-[#102E26] to-[#18251F] text-[#F5F1E7] ${className}`}
+        className={`w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[#641E32] via-[#451322] to-[#261118] text-[#F4EBDD] ${className}`}
       >
-        <div className="w-16 h-16 rounded-2xl border border-[#D6B66B]/40 bg-[#D6B66B]/10 flex items-center justify-center mb-4">
-          <Building2 className="w-8 h-8 text-[#D6B66B]" />
+        <div className="w-16 h-16 rounded-2xl border border-[#D4AF7F]/40 bg-[#D4AF7F]/10 flex items-center justify-center mb-4">
+          <Building2 className="w-8 h-8 text-[#D4AF7F]" />
         </div>
         <p className="font-display font-bold text-lg tracking-tight">
           Kohat University of Science & Technology
         </p>
-        <p className="text-xs text-[#A9B7A8] mt-1.5 flex items-center gap-1.5">
-          <ShieldCheck className="w-3.5 h-3.5 text-[#D6B66B]" />
+        <p className="text-xs text-[#C7B2A8] mt-1.5 flex items-center gap-1.5">
+          <ShieldCheck className="w-3.5 h-3.5 text-[#D4AF7F]" />
           <span>Official Digital Grievance & Resolution Campus</span>
         </p>
       </div>

@@ -105,10 +105,10 @@ export function SystemSettingsPage({
   return (
     <div className="max-w-4xl space-y-6">
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#18251F] dark:text-[#F5F1E7]">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#451322]">
           System Settings & Announcements
         </h1>
-        <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8] mt-1">
+        <p className="text-sm text-[#5E4D54] mt-1">
           Configure portal policies, attachment constraints, and send university-wide student announcements.
         </p>
       </div>
@@ -118,17 +118,17 @@ export function SystemSettingsPage({
         className="royal-glass rounded-2xl p-6 space-y-5"
       >
         <div className="flex items-center gap-2.5">
-          <span className="w-8 h-8 rounded-xl bg-[#123D32]/10 dark:bg-[#D6B66B]/15 text-[#123D32] dark:text-[#D6B66B] flex items-center justify-center">
+          <span className="w-8 h-8 rounded-xl bg-[#641E32]/10 text-[#641E32] flex items-center justify-center">
             <Settings className="w-4 h-4" />
           </span>
-          <h2 className="font-display text-lg font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+          <h2 className="font-display text-lg font-semibold text-[#451322]">
             General Configuration
           </h2>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-[#18251F] dark:text-[#F5F1E7]">University Name</label>
+            <label className="text-xs font-medium text-[#30252A]">University Name</label>
             <input
               type="text"
               required
@@ -139,7 +139,7 @@ export function SystemSettingsPage({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-[#18251F] dark:text-[#F5F1E7]">Official Support Email</label>
+            <label className="text-xs font-medium text-[#30252A]">Official Support Email</label>
             <input
               type="email"
               required
@@ -150,7 +150,7 @@ export function SystemSettingsPage({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-[#18251F] dark:text-[#F5F1E7]">Tracking ID Prefix</label>
+            <label className="text-xs font-medium text-[#30252A]">Tracking ID Prefix</label>
             <input
               type="text"
               required
@@ -162,7 +162,7 @@ export function SystemSettingsPage({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-[#18251F] dark:text-[#F5F1E7]">Max Attachment Size (MB)</label>
+            <label className="text-xs font-medium text-[#30252A]">Max Attachment Size (MB)</label>
             <input
               type="number"
               min={1}
@@ -174,31 +174,31 @@ export function SystemSettingsPage({
           </div>
         </div>
 
-        <div className="space-y-3 pt-3 border-t border-[#123D32]/10 dark:border-[#D6B66B]/15">
-          <label className="flex items-center gap-2.5 text-sm text-[#18251F] dark:text-[#F5F1E7] cursor-pointer">
+        <div className="space-y-3 pt-3 border-t border-[#641E32]/10">
+          <label className="flex items-center gap-2.5 text-sm text-[#30252A] cursor-pointer">
             <input
               type="checkbox"
               checked={allowStudentEditPending}
               onChange={(e) => setAllowStudentEditPending(e.target.checked)}
-              className="rounded border-[#123D32]/30 accent-[#123D32] dark:accent-[#D6B66B]"
+              className="rounded border-[#641E32]/30 accent-[#641E32]"
             />
             Allow students to edit complaints while status is still Pending
           </label>
-          <label className="flex items-center gap-2.5 text-sm text-[#18251F] dark:text-[#F5F1E7] cursor-pointer">
+          <label className="flex items-center gap-2.5 text-sm text-[#30252A] cursor-pointer">
             <input
               type="checkbox"
               checked={autoNotifyAdmins}
               onChange={(e) => setAutoNotifyAdmins(e.target.checked)}
-              className="rounded border-[#123D32]/30 accent-[#123D32] dark:accent-[#D6B66B]"
+              className="rounded border-[#641E32]/30 accent-[#641E32]"
             />
             Notify administrators in real time upon new complaint submissions
           </label>
-          <label className="flex items-center gap-2.5 text-sm text-[#18251F] dark:text-[#F5F1E7] cursor-pointer">
+          <label className="flex items-center gap-2.5 text-sm text-[#30252A] cursor-pointer">
             <input
               type="checkbox"
               checked={maintenanceMode}
               onChange={(e) => setMaintenanceMode(e.target.checked)}
-              className="rounded border-[#123D32]/30 accent-[#123D32] dark:accent-[#D6B66B]"
+              className="rounded border-[#641E32]/30 accent-[#641E32]"
             />
             Enable portal maintenance notice banner
           </label>
@@ -208,9 +208,9 @@ export function SystemSettingsPage({
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#123D32] hover:bg-[#0D2E26] text-[#F5F1E7] text-xs font-semibold border border-[#D6B66B]/30 transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#641E32] text-[#FFFFFF] text-xs font-semibold border border-[#D4AF7F]/30 transition-colors disabled:opacity-50"
           >
-            <Save className="w-4 h-4 text-[#D6B66B]" />
+            <Save className="w-4 h-4 text-[#D4AF7F]" />
             {saving ? 'Saving…' : 'Save System Settings'}
           </button>
         </div>
@@ -222,16 +222,16 @@ export function SystemSettingsPage({
         className="royal-glass rounded-2xl p-6 space-y-4"
       >
         <div className="flex items-center gap-2.5">
-          <span className="w-8 h-8 rounded-xl bg-[#D6B66B]/20 text-[#9A792F] dark:text-[#D6B66B] flex items-center justify-center">
+          <span className="w-8 h-8 rounded-xl bg-[#D4AF7F]/20 text-[#8C6535] flex items-center justify-center">
             <Megaphone className="w-4 h-4" />
           </span>
-          <h2 className="font-display text-lg font-semibold text-[#18251F] dark:text-[#F5F1E7]">
+          <h2 className="font-display text-lg font-semibold text-[#451322]">
             Broadcast Student Announcement ({activeStudents.length} active recipients)
           </h2>
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-[#18251F] dark:text-[#F5F1E7]">Announcement Title</label>
+          <label className="text-xs font-medium text-[#30252A]">Announcement Title</label>
           <input
             type="text"
             required
@@ -244,7 +244,7 @@ export function SystemSettingsPage({
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-[#18251F] dark:text-[#F5F1E7]">Message</label>
+          <label className="text-xs font-medium text-[#30252A]">Message</label>
           <textarea
             rows={3}
             required
@@ -260,7 +260,7 @@ export function SystemSettingsPage({
           <button
             type="submit"
             disabled={sendingAnnouncement}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#D6B66B] hover:bg-[#C4A356] text-[#0D1612] text-xs font-bold transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#D4AF7F] hover:bg-[#B8915E] text-[#451322] text-xs font-bold transition-colors disabled:opacity-50"
           >
             <Send className="w-4 h-4" />
             {sendingAnnouncement ? 'Sending…' : 'Send Announcement'}

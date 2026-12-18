@@ -112,27 +112,27 @@ export function ProfileView({ departments }: { departments: Department[] }) {
   return (
     <div className="max-w-4xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold font-display text-[#123D32] dark:text-[#F5F1E7]">
+        <h1 className="text-2xl font-bold font-display text-[#451322]">
           My Profile
         </h1>
-        <p className="text-sm text-[#4C5E55] dark:text-[#A9B7A8] mt-1">
+        <p className="text-sm text-[#5E4D54] mt-1">
           Manage your KUST University identity, contact details, and security credentials.
         </p>
       </div>
 
       {/* Account Overview & Initials Avatar (No profile photo uploads) */}
-      <div className="emerald-panel rounded-2xl p-6 text-[#F5F1E7]">
+      <div className="emerald-panel rounded-2xl p-6 text-[#F4EBDD]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4 min-w-0">
             <AvatarInitials name={profile.fullName} size="lg" />
             <div className="min-w-0">
-              <h2 className="text-lg font-bold font-display text-[#F5F1E7] truncate">
+              <h2 className="text-lg font-bold font-display text-[#F4EBDD] truncate">
                 {profile.fullName}
               </h2>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#C7D3C6] mt-1">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#E6D8CE] mt-1">
                 <span className="truncate">{profile.email}</span>
                 <span>·</span>
-                <span className="text-[#D6B66B] font-semibold">
+                <span className="text-[#D4AF7F] font-semibold">
                   {profile.role === 'super_admin'
                     ? 'Super Admin'
                     : profile.role === 'admin'
@@ -143,10 +143,10 @@ export function ProfileView({ departments }: { departments: Department[] }) {
                 <AccountStatusText status={profile.accountStatus} />
               </div>
               {(profile.department || profile.studentId) && (
-                <div className="flex flex-wrap items-center gap-2 text-xs text-[#A9B7A8] mt-1">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-[#C7B2A8] mt-1">
                   {profile.department && <span>{profile.department}</span>}
                   {profile.department && profile.studentId && <span>·</span>}
-                  {profile.studentId && <span className="font-mono text-[#D6B66B]">{profile.studentId}</span>}
+                  {profile.studentId && <span className="font-mono text-[#D4AF7F]">{profile.studentId}</span>}
                 </div>
               )}
             </div>
@@ -160,14 +160,14 @@ export function ProfileView({ departments }: { departments: Department[] }) {
           onSubmit={handleSaveProfile}
           className="lg:col-span-2 royal-glass rounded-2xl p-6 space-y-4"
         >
-          <h3 className="text-base font-bold font-display text-[#18251F] dark:text-[#F5F1E7]">
+          <h3 className="text-base font-bold font-display text-[#451322]">
             Personal & Academic Information
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7] flex items-center gap-1.5">
-                <User className="w-3.5 h-3.5 text-[#9A792F] dark:text-[#D6B66B]" />
+              <label className="text-xs font-semibold text-[#30252A] flex items-center gap-1.5">
+                <User className="w-3.5 h-3.5 text-[#8C6535]" />
                 Full Name
               </label>
               <input
@@ -180,21 +180,21 @@ export function ProfileView({ departments }: { departments: Department[] }) {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7] flex items-center gap-1.5">
-                <Mail className="w-3.5 h-3.5 text-[#9A792F] dark:text-[#D6B66B]" />
+              <label className="text-xs font-semibold text-[#30252A] flex items-center gap-1.5">
+                <Mail className="w-3.5 h-3.5 text-[#8C6535]" />
                 University Email
               </label>
               <input
                 type="email"
                 disabled
                 value={profile.email}
-                className="w-full rounded-xl border border-[#123D32]/12 dark:border-[#D6B66B]/15 bg-[#123D32]/5 dark:bg-[#0D1612]/60 px-3 py-2 text-sm text-[#55665D] dark:text-[#A9B7A8] cursor-not-allowed"
+                className="w-full rounded-xl border border-[#641E32]/12 bg-[#641E32]/5 px-3 py-2 text-sm text-[#6E5B63] cursor-not-allowed"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7] flex items-center gap-1.5">
-                <Building2 className="w-3.5 h-3.5 text-[#9A792F] dark:text-[#D6B66B]" />
+              <label className="text-xs font-semibold text-[#30252A] flex items-center gap-1.5">
+                <Building2 className="w-3.5 h-3.5 text-[#8C6535]" />
                 Department
               </label>
               <SearchableDepartmentSelect
@@ -207,8 +207,8 @@ export function ProfileView({ departments }: { departments: Department[] }) {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7] flex items-center gap-1.5">
-                <IdCard className="w-3.5 h-3.5 text-[#9A792F] dark:text-[#D6B66B]" />
+              <label className="text-xs font-semibold text-[#30252A] flex items-center gap-1.5">
+                <IdCard className="w-3.5 h-3.5 text-[#8C6535]" />
                 {profile.role === 'student' ? 'Student Registration ID' : 'Staff / Admin ID'}
               </label>
               <input
@@ -222,15 +222,15 @@ export function ProfileView({ departments }: { departments: Department[] }) {
                 }`}
               />
               {isStudentLocked && (
-                <p className="text-[11px] text-[#55665D] dark:text-[#A9B7A8]">
+                <p className="text-[11px] text-[#6E5B63]">
                   Student ID & Department are locked after registration. Contact Administration for corrections.
                 </p>
               )}
             </div>
 
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="text-xs font-semibold text-[#18251F] dark:text-[#F5F1E7] flex items-center gap-1.5">
-                <Phone className="w-3.5 h-3.5 text-[#9A792F] dark:text-[#D6B66B]" />
+              <label className="text-xs font-semibold text-[#30252A] flex items-center gap-1.5">
+                <Phone className="w-3.5 h-3.5 text-[#8C6535]" />
                 Contact Phone
               </label>
               <input
@@ -247,7 +247,7 @@ export function ProfileView({ departments }: { departments: Department[] }) {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] text-sm font-semibold hover:bg-[#0D2E26] dark:hover:bg-[#E2C682] transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#641E32] text-[#FFFFFF] text-sm font-semibold hover:bg-[#4E1626] transition-colors disabled:opacity-50"
             >
               <Save className="w-4 h-4" />
               {saving ? 'Saving…' : 'Save Changes'}
@@ -259,31 +259,31 @@ export function ProfileView({ departments }: { departments: Department[] }) {
         <div className="space-y-6">
           <div className="royal-glass rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold font-display text-[#18251F] dark:text-[#F5F1E7]">
+              <h3 className="text-sm font-bold font-display text-[#451322]">
                 Account Metadata
               </h3>
               <RoleText role={profile.role} />
             </div>
             <dl className="space-y-2 text-xs">
               <div className="flex justify-between gap-2">
-                <dt className="text-[#55665D] dark:text-[#A9B7A8]">User UID</dt>
-                <dd className="font-mono text-[#18251F] dark:text-[#F5F1E7] truncate max-w-[150px]">
+                <dt className="text-[#6E5B63]">User UID</dt>
+                <dd className="font-mono text-[#30252A] truncate max-w-[150px]">
                   {profile.uid}
                 </dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-[#55665D] dark:text-[#A9B7A8]">Member Since</dt>
-                <dd className="tabular-nums text-[#18251F] dark:text-[#F5F1E7]">
+                <dt className="text-[#6E5B63]">Member Since</dt>
+                <dd className="tabular-nums text-[#30252A]">
                   {profile.createdAt ? profile.createdAt.toLocaleDateString() : '—'}
                 </dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-[#55665D] dark:text-[#A9B7A8]">Email Status</dt>
+                <dt className="text-[#6E5B63]">Email Status</dt>
                 <dd
                   className={`font-semibold ${
                     isEmailVerified
-                      ? 'text-emerald-700 dark:text-emerald-400'
-                      : 'text-amber-600 dark:text-amber-400'
+                      ? 'text-emerald-700'
+                      : 'text-amber-600'
                   }`}
                 >
                   {isEmailVerified ? 'Verified' : 'Pending verification'}
@@ -291,7 +291,7 @@ export function ProfileView({ departments }: { departments: Department[] }) {
               </div>
               {profile.role === 'student' && (
                 <div className="flex justify-between gap-2">
-                  <dt className="text-[#55665D] dark:text-[#A9B7A8]">ID Verification</dt>
+                  <dt className="text-[#6E5B63]">ID Verification</dt>
                   <dd className={`font-semibold ${verificationInfo.cls}`}>
                     {verificationInfo.label}
                   </dd>
@@ -299,7 +299,7 @@ export function ProfileView({ departments }: { departments: Department[] }) {
               )}
             </dl>
             {!isEmailVerified && (
-              <div className="pt-2 border-t border-[#123D32]/10 dark:border-[#D6B66B]/12 flex flex-wrap gap-2">
+              <div className="pt-2 border-t border-[#641E32]/10 flex flex-wrap gap-2">
                 <button
                   type="button"
                   disabled={verifyingEmail}
@@ -318,11 +318,11 @@ export function ProfileView({ departments }: { departments: Department[] }) {
                       setVerifyingEmail(false);
                     }
                   }}
-                  className="text-xs font-semibold text-[#123D32] dark:text-[#D6B66B] hover:underline"
+                  className="text-xs font-semibold text-[#641E32] hover:underline"
                 >
                   Send verification link
                 </button>
-                <span className="text-[#A9B7A8]">·</span>
+                <span className="text-[#C7B2A8]">·</span>
                 <button
                   type="button"
                   disabled={verifyingEmail}
@@ -341,7 +341,7 @@ export function ProfileView({ departments }: { departments: Department[] }) {
                       setVerifyingEmail(false);
                     }
                   }}
-                  className="text-xs font-medium text-[#4C5E55] dark:text-[#A9B7A8] hover:underline"
+                  className="text-xs font-medium text-[#5E4D54] hover:underline"
                 >
                   Refresh status
                 </button>
@@ -351,8 +351,8 @@ export function ProfileView({ departments }: { departments: Department[] }) {
 
           <div className="royal-glass rounded-2xl p-5 space-y-3">
             <div className="flex items-center gap-2">
-              <Lock className="w-4 h-4 text-[#9A792F] dark:text-[#D6B66B]" />
-              <h3 className="text-sm font-bold font-display text-[#18251F] dark:text-[#F5F1E7]">
+              <Lock className="w-4 h-4 text-[#8C6535]" />
+              <h3 className="text-sm font-bold font-display text-[#451322]">
                 Password Management
               </h3>
             </div>
@@ -386,13 +386,13 @@ export function ProfileView({ departments }: { departments: Department[] }) {
                 <button
                   type="submit"
                   disabled={updatingPwd}
-                  className="w-full px-3 py-2 rounded-xl bg-[#123D32] dark:bg-[#D6B66B] text-[#F5F1E7] dark:text-[#18251F] text-xs font-semibold hover:bg-[#0D2E26] dark:hover:bg-[#E2C682] transition-colors"
+                  className="w-full px-3 py-2 rounded-xl bg-[#641E32] text-[#FFFFFF] text-xs font-semibold hover:bg-[#4E1626] transition-colors"
                 >
                   {updatingPwd ? 'Updating…' : 'Update Password'}
                 </button>
               </form>
             ) : (
-              <p className="text-xs text-[#4C5E55] dark:text-[#A9B7A8] leading-relaxed">
+              <p className="text-xs text-[#5E4D54] leading-relaxed">
                 This account signs in through Google Authentication. Password settings are managed via your Google Account.
               </p>
             )}
